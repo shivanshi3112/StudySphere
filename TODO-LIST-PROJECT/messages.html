@@ -1,0 +1,983 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages | StudySphere</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #faf9ff;
+    color: #302345;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #30234b;
+    color: white;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.tagline {
+    color: #c7b9dc;
+    font-size: 12px;
+    margin-bottom: 35px;
+}
+
+.nav-link {
+    display: block;
+    text-decoration: none;
+    color: #ded5eb;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #574477;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    padding: 30px;
+}
+
+.page-heading {
+    margin-bottom: 24px;
+}
+
+.page-heading h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+}
+
+.page-heading p {
+    color: #887d96;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.chat-container {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: calc(100vh - 145px);
+    min-height: 500px;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px #30234b0a;
+    border: 1px solid #eee8f5;
+}
+
+.chat-sidebar {
+    border-right: 1px solid #eee8f5;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chat-sidebar-header {
+    padding: 22px;
+    border-bottom: 1px solid #eee8f5;
+}
+
+.chat-sidebar-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+.search-box {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e8e0f0;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    background: #faf9ff;
+}
+
+.search-box:focus {
+    border-color: #a58ab9;
+}
+
+.contact-list {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    cursor: pointer;
+    border-bottom: 1px solid #f4f0f8;
+    transition: .2s;
+}
+
+.contact-item:hover {
+    background: #faf8fd;
+}
+
+.contact-item.active {
+    background: #f0eafa;
+}
+
+.avatar {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e8ddf3;
+    color: #70568f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.contact-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.contact-info strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.contact-info small {
+    display: block;
+    color: #998fa3;
+    font-size: 11px;
+}
+
+.unread-badge {
+    background: #70568f;
+    color: white;
+    border-radius: 20px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.chat-window {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.chat-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #eee8f5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chat-header h3 {
+    font-size: 15px;
+}
+
+.chat-header small {
+    display: block;
+    color: #998fa3;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    background: #fcfbfe;
+}
+
+.empty-chat {
+    margin: auto;
+    text-align: center;
+    color: #998fa3;
+    padding: 25px;
+}
+
+.empty-chat .emoji {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+.message-row {
+    display: flex;
+    width: 100%;
+}
+
+.message-row.sent {
+    justify-content: flex-end;
+}
+
+.message-row.received {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 72%;
+    padding: 12px 15px;
+    border-radius: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.sent .message-bubble {
+    background: #70568f;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.received .message-bubble {
+    background: #eee8f5;
+    color: #302345;
+    border-bottom-left-radius: 4px;
+}
+
+.message-time {
+    display: block;
+    font-size: 9px;
+    margin-top: 5px;
+    opacity: .7;
+    text-align: right;
+}
+
+.message-form {
+    padding: 17px;
+    display: flex;
+    gap: 10px;
+    border-top: 1px solid #eee8f5;
+}
+
+.message-input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border: 1px solid #e8e0f0;
+    border-radius: 25px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.message-input:focus {
+    border-color: #a58ab9;
+}
+
+.send-btn {
+    border: none;
+    background: #70568f;
+    color: white;
+    padding: 0 23px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.send-btn:hover {
+    background: #574477;
+}
+
+.send-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.chat-placeholder {
+    margin: auto;
+    text-align: center;
+    padding: 30px;
+    color: #998fa3;
+}
+
+.chat-placeholder .emoji {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.chat-placeholder h2 {
+    font-family: 'Playfair Display', serif;
+    color: #70568f;
+    margin-bottom: 8px;
+}
+
+.chat-status {
+    padding: 8px 15px;
+    font-size: 11px;
+    color: #887d96;
+    text-align: center;
+}
+
+@media(max-width:900px) {
+    .chat-container {
+        grid-template-columns: 260px 1fr;
+    }
+}
+
+@media(max-width:650px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 16px;
+    }
+
+    .tagline {
+        display: none;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 12px;
+    }
+
+    .nav-link {
+        padding: 9px;
+        margin: 0;
+        font-size: 11px;
+    }
+
+    .main {
+        margin: 0;
+        width: 100%;
+        padding: 15px;
+    }
+
+    .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: 75vh;
+        min-height: 480px;
+    }
+
+    .chat-sidebar {
+        min-height: 150px;
+        max-height: 190px;
+    }
+
+    .contact-list {
+        display: flex;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .contact-item {
+        min-width: 170px;
+        border-bottom: none;
+        border-right: 1px solid #f4f0f8;
+    }
+
+    .chat-window {
+        flex: 1;
+    }
+
+    .message-bubble {
+        max-width: 85%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">StudySphere.</div>
+    <div class="tagline">Find your perfect study circle.</div>
+
+    <nav>
+        <a href="dashboard.html" class="nav-link">⌂ Dashboard</a>
+        <a href="matches.html" class="nav-link">♧ Find Study Partners</a>
+        <a href="study-space.html" class="nav-link">◷ Study Space</a>
+        <a href="profile.html" class="nav-link">♙ My Profile</a>
+        <a href="connections.html" class="nav-link">♡ My Connections</a>
+        <a href="messages.html" class="nav-link active">✉ Messages</a>
+        <a href="notifications.html" class="nav-link">♧ Notifications</a>
+        <a href="analytics.html" class="nav-link">▥ Study Analytics</a>
+    </nav>
+</aside>
+
+<main class="main">
+
+    <header class="page-heading">
+        <h1>Messages 💬</h1>
+        <p>Connect, communicate and grow together.</p>
+    </header>
+
+    <section class="chat-container">
+
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <h2>Your Connections</h2>
+                <input
+                    type="text"
+                    id="searchContacts"
+                    class="search-box"
+                    placeholder="Search connections..."
+                >
+            </div>
+
+            <div class="contact-list" id="contactList">
+                <div class="empty-chat">Loading connections...</div>
+            </div>
+        </aside>
+
+        <section class="chat-window">
+
+            <div class="chat-placeholder" id="chatPlaceholder">
+                <div class="emoji">💜</div>
+                <h2>Your Study Chat</h2>
+                <p>Select a connection to start a conversation.</p>
+            </div>
+
+            <div id="activeChat" style="display:none; height:100%; flex-direction:column; min-height:0;">
+
+                <header class="chat-header">
+                    <div class="avatar" id="chatAvatar">S</div>
+                    <div>
+                        <h3 id="chatName">Student</h3>
+                        <small>StudySphere Connection</small>
+                    </div>
+                </header>
+
+                <div class="messages-area" id="messagesArea">
+                </div>
+
+                <div class="chat-status" id="chatStatus">
+                    Messages are private between connected students.
+                </div>
+
+                <form class="message-form" id="messageForm">
+                    <input
+                        type="text"
+                        id="messageInput"
+                        class="message-input"
+                        placeholder="Write your message..."
+                        maxlength="5000"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" class="send-btn" id="sendBtn">
+                        Send
+                    </button>
+                </form>
+
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+</div>
+</body>
+</html>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+/* ==========================================
+   STUDYSPHERE MESSAGING
+========================================== */
+
+let currentUser = null;
+let activeContact = null;
+let contacts = [];
+let messageRefreshTimer = null;
+let loadingMessages = false;
+let sendingMessage = false;
+
+
+/* HTML SAFETY */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+/* INITIALS */
+
+function getInitials(name) {
+    return String(name || "Student")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0] || "")
+        .join("")
+        .toUpperCase();
+}
+
+
+/* FORMAT TIME */
+
+function formatMessageTime(dateString) {
+    const date = new Date(dateString);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+
+/* LOAD AUTHENTICATED USER */
+
+async function initializeMessages() {
+    try {
+        const {
+            data: { session },
+            error
+        } = await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (!session) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        currentUser = session.user;
+
+        await loadContacts();
+
+        document.getElementById("searchContacts")
+            .addEventListener("input", filterContacts);
+
+        document.getElementById("messageForm")
+            .addEventListener("submit", sendMessage);
+
+        startMessageRefresh();
+
+    } catch (error) {
+        console.error("Messaging initialization error:", error);
+
+        document.getElementById("contactList").innerHTML =
+            '<div class="empty-chat">Unable to load your messages. Please refresh.</div>';
+    }
+}
+
+
+/* LOAD ACCEPTED CONNECTIONS */
+
+async function loadContacts() {
+    const contactList = document.getElementById("contactList");
+
+    contactList.innerHTML =
+        '<div class="empty-chat">Loading connections...</div>';
+
+    const { data: requests, error } = await supabaseClient
+        .from("connection_requests")
+        .select("sender_id, receiver_id")
+        .eq("status", "accepted")
+        .or(
+            `sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`
+        );
+
+    if (error) throw error;
+
+    const contactIds = [...new Set(
+        (requests || []).map(request =>
+            request.sender_id === currentUser.id
+                ? request.receiver_id
+                : request.sender_id
+        )
+    )];
+
+    if (contactIds.length === 0) {
+        contacts = [];
+
+        contactList.innerHTML = `
+            <div class="empty-chat">
+                <div class="emoji">♡</div>
+                <p>No accepted connections yet.</p>
+                <small>Connect with students first.</small>
+            </div>
+        `;
+
+        return;
+    }
+
+    const { data: profiles, error: profileError } =
+        await supabaseClient
+            .from("profiles")
+            .select("id, full_name")
+            .in("id", contactIds);
+
+    if (profileError) throw profileError;
+
+    contacts = (profiles || []).map(profile => ({
+        id: profile.id,
+        name: profile.full_name || "Student",
+        unread: 0
+    }));
+
+    await loadUnreadCounts();
+
+    renderContacts();
+
+}
+
+
+/* LOAD UNREAD COUNTS */
+
+async function loadUnreadCounts() {
+    const { data, error } = await supabaseClient
+        .from("messages")
+        .select("sender_id")
+        .eq("receiver_id", currentUser.id)
+        .eq("is_read", false);
+
+    if (error) {
+        console.error("Unread messages error:", error);
+        return;
+    }
+
+    const unreadCounts = {};
+
+    (data || []).forEach(message => {
+        unreadCounts[message.sender_id] =
+            (unreadCounts[message.sender_id] || 0) + 1;
+    });
+
+    contacts.forEach(contact => {
+        contact.unread = unreadCounts[contact.id] || 0;
+    });
+
+    renderContacts();
+}
+
+
+/* RENDER CONTACT LIST */
+
+function renderContacts() {
+    const contactList = document.getElementById("contactList");
+
+    if (!contacts.length) return;
+
+    const filtered = contacts.filter(contact => {
+        const search =
+            document.getElementById("searchContacts")
+                .value.toLowerCase();
+
+        return contact.name.toLowerCase().includes(search);
+    });
+
+    if (!filtered.length) {
+        contactList.innerHTML =
+            '<div class="empty-chat">No matching connections found.</div>';
+        return;
+    }
+
+    contactList.innerHTML = filtered.map(contact => `
+        <div
+            class="contact-item ${activeContact?.id === contact.id ? "active" : ""}"
+            data-contact-id="${escapeHTML(contact.id)}"
+        >
+            <div class="avatar">
+                ${escapeHTML(getInitials(contact.name))}
+            </div>
+
+            <div class="contact-info">
+                <strong>${escapeHTML(contact.name)}</strong>
+                <small>StudySphere connection</small>
+            </div>
+
+            ${
+                contact.unread > 0
+                    ? `<span class="unread-badge">${contact.unread > 99 ? "99+" : contact.unread}</span>`
+                    : ""
+            }
+        </div>
+    `).join("");
+
+    contactList.querySelectorAll(".contact-item").forEach(item => {
+        item.addEventListener("click", () => {
+            const contact = contacts.find(
+                person => person.id === item.dataset.contactId
+            );
+
+            if (contact) openChat(contact);
+        });
+    });
+}
+
+
+/* SEARCH CONTACTS */
+
+function filterContacts() {
+    renderContacts();
+}
+
+
+/* OPEN CHAT */
+
+async function openChat(contact) {
+    activeContact = contact;
+
+    document.getElementById("chatPlaceholder").style.display = "none";
+
+    const activeChat = document.getElementById("activeChat");
+    activeChat.style.display = "flex";
+
+    document.getElementById("chatName").textContent = contact.name;
+
+    document.getElementById("chatAvatar").textContent =
+        getInitials(contact.name);
+
+    renderContacts();
+
+    document.getElementById("messagesArea").innerHTML =
+        '<div class="empty-chat">Loading conversation...</div>';
+
+    await loadMessages();
+
+    await markMessagesAsRead();
+
+    document.getElementById("messageInput").focus();
+}
+
+
+/* LOAD CONVERSATION */
+
+async function loadMessages() {
+    if (!activeContact || loadingMessages) return;
+
+    loadingMessages = true;
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("messages")
+            .select("id, sender_id, receiver_id, message, is_read, created_at")
+            .or(
+                `and(sender_id.eq.${currentUser.id},receiver_id.eq.${activeContact.id}),and(sender_id.eq.${activeContact.id},receiver_id.eq.${currentUser.id})`
+            )
+            .order("created_at", { ascending: true });
+
+        if (error) throw error;
+
+        renderMessages(data || []);
+
+    } catch (error) {
+        console.error("Load messages error:", error);
+
+        document.getElementById("messagesArea").innerHTML =
+            '<div class="empty-chat">Unable to load conversation.</div>';
+
+    } finally {
+        loadingMessages = false;
+    }
+}
+
+
+/* RENDER MESSAGES */
+
+function renderMessages(messages) {
+    const area = document.getElementById("messagesArea");
+
+    if (!messages.length) {
+        area.innerHTML = `
+            <div class="empty-chat">
+                <div class="emoji">💜</div>
+                <p>No messages yet.</p>
+                <small>Say hello and start your study conversation!</small>
+            </div>
+        `;
+        return;
+    }
+
+    area.innerHTML = messages.map(message => {
+        const sent = message.sender_id === currentUser.id;
+
+        return `
+            <div class="message-row ${sent ? "sent" : "received"}">
+                <div class="message-bubble">
+                    ${escapeHTML(message.message)}
+                    <span class="message-time">
+                        ${escapeHTML(formatMessageTime(message.created_at))}
+                    </span>
+                </div>
+            </div>
+        `;
+    }).join("");
+
+    area.scrollTop = area.scrollHeight;
+}
+
+
+/* MARK RECEIVED MESSAGES AS READ */
+
+async function markMessagesAsRead() {
+    if (!activeContact) return;
+
+    const { error } = await supabaseClient
+        .from("messages")
+        .update({ is_read: true })
+        .eq("sender_id", activeContact.id)
+        .eq("receiver_id", currentUser.id)
+        .eq("is_read", false);
+
+    if (error) {
+        console.error("Mark messages as read error:", error);
+        return;
+    }
+
+    const contact = contacts.find(
+        person => person.id === activeContact.id
+    );
+
+    if (contact) contact.unread = 0;
+
+    renderContacts();
+}
+
+
+/* START AUTOMATIC REFRESH */
+
+function startMessageRefresh() {
+    if (messageRefreshTimer) {
+        clearInterval(messageRefreshTimer);
+    }
+
+    messageRefreshTimer = setInterval(async () => {
+        if (document.visibilityState !== "visible") return;
+
+        if (activeContact) {
+            await loadMessages();
+            await markMessagesAsRead();
+        }
+
+        await loadUnreadCounts();
+
+    }, 5000);
+}
+
+
+/* START */
+
+initializeMessages();
+
+/* ==========================================
+   SEND MESSAGE
+========================================== */
+
+async function sendMessage(event) {
+    event.preventDefault();
+
+    if (!activeContact || sendingMessage) return;
+
+    const input = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const status = document.getElementById("chatStatus");
+
+    const messageText = input.value.trim();
+
+    if (!messageText) return;
+
+    sendingMessage = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending...";
+
+    try {
+        const { error } = await supabaseClient
+            .from("messages")
+            .insert({
+                sender_id: currentUser.id,
+                receiver_id: activeContact.id,
+                message: messageText
+            });
+
+        if (error) throw error;
+
+        input.value = "";
+
+        await loadMessages();
+
+        status.textContent = "Message sent successfully 💜";
+
+        await loadUnreadCounts();
+
+    } catch (error) {
+        console.error("Send message error:", error);
+
+        status.textContent =
+            error.code === "42501"
+                ? "You can only message accepted connections."
+                : "Unable to send message. Please try again.";
+
+    } finally {
+        sendingMessage = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Send";
+        input.focus();
+    }
+}
+
+</script>
+
+

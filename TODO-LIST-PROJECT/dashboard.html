@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | StudySphere</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --ink: #302345;
+    --muted: #887d96;
+    --purple: #70568f;
+    --purple-dark: #30234b;
+    --lav: #a58ab9;
+    --bg: #faf9ff;
+    --white: #fff;
+    --shadow: 0 5px 22px #30234b0a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: var(--purple-dark);
+    color: #fff;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    z-index: 5;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.tagline {
+    color: #c7b9dc;
+    font-size: 12px;
+    margin-bottom: 35px;
+}
+
+.nav-title {
+    color: #a99abb;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 20px 10px 12px;
+}
+
+.nav-link {
+    display: block;
+    text-decoration: none;
+    color: #ded5eb;
+    padding: 13px 14px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.nav-link.notification-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.notification-badge {
+    display: none;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    border-radius: 20px;
+    background: #f1c6ff;
+    color: #30234b;
+    font-size: 11px;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #574477;
+    color: white;
+}
+
+.logout {
+    margin-top: auto;
+    border: 1px solid #806b9c;
+    background: transparent;
+    color: white;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 32px 42px;
+    max-width: 1600px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 26px;
+}
+
+.topbar h1,
+.section-title {
+    font-family: 'Playfair Display', serif;
+}
+
+.topbar h1 {
+    font-size: 30px;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.clock-pill,
+.user-badge {
+    background: #fff;
+    padding: 10px 16px;
+    border-radius: 30px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+}
+
+.clock-pill strong {
+    font-size: 15px;
+    margin-right: 5px;
+}
+
+.welcome {
+    background: linear-gradient(120deg, #70568f, #a58ab9);
+    color: white;
+    border-radius: 20px;
+    padding: 32px 36px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.welcome h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #f0e9f7;
+    line-height: 1.7;
+    max-width: 620px;
+}
+
+.welcome-mark {
+    font-size: 58px;
+    opacity: .9;
+}
+
+.quote-card {
+    background: #f0eafa;
+    border: 1px solid #e7ddf3;
+    border-radius: 18px;
+    padding: 22px 25px;
+    margin-bottom: 26px;
+}
+
+.quote-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    color: #7955a4;
+    margin-bottom: 10px;
+}
+
+.quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    line-height: 1.45;
+    color: #38244f;
+}
+
+.quote-author {
+    font-size: 12px;
+    color: #7955a4;
+    margin-top: 10px;
+}
+
+.section-title {
+    font-size: 23px;
+    margin: 27px 0 15px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat-card,
+.action-card,
+.notice {
+    background: #fff;
+    padding: 21px;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid #f2eef7;
+}
+
+.stat-icon {
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.two-column {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.panel {
+    background: #fff;
+    padding: 22px;
+    border-radius: 17px;
+    box-shadow: var(--shadow);
+    border: 1px solid #f2eef7;
+    min-width: 0;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.panel-heading h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+}
+
+.small-link {
+    font-size: 12px;
+    color: var(--purple);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.countdown-list {
+    display: grid;
+    gap: 10px;
+}
+
+.countdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    background: #faf8fd;
+    border-radius: 12px;
+}
+
+.countdown-item strong {
+    display: block;
+    font-size: 14px;
+}
+
+.countdown-item small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.days-left {
+    font-weight: 700;
+    color: var(--purple);
+    white-space: nowrap;
+    text-align: right;
+}
+
+.days-left small {
+    display: block;
+    font-weight: 500;
+}
+
+.empty {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 10px 0;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.action-card h3 {
+    margin: 10px 0 7px;
+    font-size: 16px;
+}
+
+.action-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.action-btn {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--purple);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.action-btn:hover {
+    background: #574477;
+}
+
+.progress-track {
+    height: 9px;
+    background: #eee9f5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 7px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #70568f, #b69bd0);
+    border-radius: 20px;
+    width: 0;
+}
+
+.progress-caption {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.notice {
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #a39aaf;
+    font-size: 12px;
+}
+
+@media(max-width:1100px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .two-column {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:850px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+        padding: 24px;
+    }
+}
+
+@media(max-width:600px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 17px;
+    }
+
+    .tagline,
+    .nav-title {
+        display: none;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 12px 0;
+    }
+
+    .nav-link {
+        padding: 9px;
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .logout {
+        margin-top: 8px;
+    }
+
+    .main {
+        margin: 0;
+        width: 100%;
+        padding: 18px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .welcome {
+        padding: 24px;
+    }
+
+    .welcome h2 {
+        font-size: 24px;
+    }
+
+    .welcome-mark {
+        display: none;
+    }
+
+    .stats,
+    .actions {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .quote-text {
+        font-size: 18px;
+    }
+}
+
+@media(max-width:390px) {
+    .stats,
+    .actions {
+        grid-template-columns: 1fr;
+    }
+}
+/* UNREAD MESSAGE BADGE */
+.message-badge {
+    display: none;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    border-radius: 20px;
+    background: #f1c6ff;
+    color: #30234b;
+    font-size: 11px;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+}
+/* STUDYSPHERE DARK MODE */
+
+body.dark-mode {
+    background: #171525;
+    color: #f3efff;
+}
+
+body.dark-mode .sidebar,
+body.dark-mode .topbar,
+body.dark-mode .card,
+body.dark-mode .stat-card,
+body.dark-mode .content-card {
+    background: #242136;
+    color: #f3efff;
+    border-color: #39334f;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode p,
+body.dark-mode span,
+body.dark-mode label {
+    color: #f3efff;
+}
+
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+    background: #302b45;
+    color: #ffffff;
+    border-color: #49415f;
+}
+
+body.dark-mode .nav-link {
+    color: #ded5f7;
+}
+
+body.dark-mode .nav-link:hover,
+body.dark-mode .nav-link.active {
+    background: #39304f;
+    color: #ffffff;
+}
+
+body.dark-mode button {
+    border-color: #49415f;
+}
+
+body.dark-mode .message-badge {
+    color: white;
+}
+.theme-toggle {
+    background: #eee8ff;
+    color: #6b4bb8;
+    border: 1px solid #d8c9ff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-2px);
+    background: #e3d8ff;
+}
+
+body.dark-mode .theme-toggle {
+    background: #39304f;
+    color: #f3efff;
+    border-color: #62547f;
+}
+ 
+ /* DARK MODE - DASHBOARD PANELS */
+
+body.dark-mode .panel {
+    background: #242136 !important;
+    color: #f3efff !important;
+    border: 1px solid #49415f !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .panel h3,
+body.dark-mode .panel p,
+body.dark-mode .panel span,
+body.dark-mode .panel a,
+body.dark-mode .panel .stat-number {
+    color: #f3efff !important;
+}
+
+body.dark-mode .panel .small-link {
+    color: #c6a9ff !important;
+}
+
+body.dark-mode .panel .empty {
+    color: #c4bbd8 !important;
+}
+
+body.dark-mode .countdown-list {
+    background: transparent;
+}
+
+/* DARK MODE - EXPLORE STUDYSPHERE CARDS */
+
+body.dark-mode .action-card {
+    background: #242136 !important;
+    color: #f3efff !important;
+    border: 1px solid #49415f !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .action-card h3,
+body.dark-mode .action-card p {
+    color: #e8e0fa !important;
+}
+
+body.dark-mode .action-card .stat-icon {
+    color: #d5baff;
+}
+
+body.dark-mode .action-card .action-btn {
+    color: #ffffff !important;
+}
+/* DARK MODE - EXPLORE STUDYSPHERE CARDS */
+
+body.dark-mode .action-card {
+    background: #242136 !important;
+    color: #f3efff !important;
+    border: 1px solid #49415f !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .action-card h3,
+body.dark-mode .action-card p {
+    color: #e8e0fa !important;
+}
+
+body.dark-mode .action-card .stat-icon {
+    color: #d5baff;
+}
+
+body.dark-mode .action-card .action-btn {
+    color: #ffffff !important;
+}
+
+/* ===== DASHBOARD: TOP-RIGHT NAME & CLOCK ===== */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.clock-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff !important;
+    color: #302345 !important;
+    border: 2px solid #d9c8ed;
+    border-radius: 30px;
+    padding: 12px 18px;
+    box-shadow: 0 5px 18px rgba(48, 35, 75, 0.12);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.clock-pill strong {
+    color: #4b3269 !important;
+    font-size: 17px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-pill span {
+    color: #655575 !important;
+    font-size: 12px;
+}
+
+.user-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: #ffffff !important;
+    color: #302345 !important;
+    border: 2px solid #d9c8ed;
+    border-radius: 30px;
+    padding: 12px 20px;
+    min-width: 150px;
+    max-width: 240px;
+    box-shadow: 0 5px 18px rgba(48, 35, 75, 0.12);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.user-badge span {
+    color: #302345 !important;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .user-area {
+        justify-content: flex-start;
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .clock-pill,
+    .user-badge {
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+
+    .clock-pill strong {
+        font-size: 15px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="logo">StudySphere.</div>
+    <div class="tagline">Find your perfect study circle.</div>
+
+    <nav>
+        <div class="nav-title">Main Menu</div>
+
+        <a href="dashboard.html" class="nav-link active">⌂ Dashboard</a>
+        <a href="matches.html" class="nav-link">♧ Find Study Partners</a>
+        <a href="study-space.html" class="nav-link">◷ Study Space</a>
+        <a href="profile.html" class="nav-link">♙ My Profile</a>
+
+        <div class="nav-title">Account</div>
+
+        <a href="connections.html" class="nav-link">♡ My Connections</a>
+        <a href="messages.html" class="nav-link notification-link">
+    <span>✉ Messages</span>
+    <span class="message-badge" id="messageBadge">0</span></a>
+        <a href="notifications.html" class="nav-link notification-link">
+            <span>♧ Notifications</span>
+            <span class="notification-badge" id="notificationBadge">0</span>
+        </a>
+
+        <a href="analytics.html" class="nav-link">▥ Study Analytics</a>
+        <a href="index.html" class="nav-link">⌂ Main Website</a>
+    </nav>
+
+    <button class="logout" id="logoutBtn">↪ Logout</button>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+
+        <h1>Dashboard</h1>
+       
+        <div class="user-area">
+            <div class="clock-pill">
+                <strong id="liveClock">--:--:--</strong>
+                <span id="liveDate">Loading date...</span>
+            </div>
+            <button id="themeToggle" class="theme-toggle" type="button">
+    🌙 Dark Mode</button>
+
+            <div class="user-badge">
+                ♡ <span id="topName">Student</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <div>
+            <h2>Welcome back, <span id="studentName">Student</span>! ✨</h2>
+
+            <p>
+                Your next great study connection starts here.
+                Find like-minded students, share your goals,
+                and make learning more meaningful together.
+            </p>
+        </div>
+
+        <div class="welcome-mark">✦</div>
+    </section>
+
+    <section class="quote-card">
+        <div class="quote-label">✦ YOUR DAILY INSPIRATION</div>
+
+        <div class="quote-text" id="dailyQuote">
+            Small steps every day create extraordinary results.
+        </div>
+
+        <div class="quote-author" id="quoteAuthor">
+            — A StudySphere reminder
+        </div>
+    </section>
+
+    <h2 class="section-title">Your StudySphere Overview</h2>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-number" id="totalPartners">—</div>
+            <div class="stat-label">Study Connections</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📩</div>
+            <div class="stat-number" id="pendingRequests">—</div>
+            <div class="stat-label">Pending Requests</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-number" id="totalSubjects">—</div>
+            <div class="stat-label">Your Study Subjects</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-number" id="todayStudy">0m</div>
+            <div class="stat-label">Studied Today</div>
+        </div>
+
+    </section>
+
+    <div class="two-column">
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Upcoming Countdowns</h3>
+                <a class="small-link" href="study-space.html#countdowns">Manage →</a>
+            </div>
+
+            <div class="countdown-list" id="dashboardCountdowns">
+                <p class="empty">Loading your countdowns...</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Today's Study Goal</h3>
+                <a class="small-link" href="study-space.html">Study Space →</a>
+            </div>
+
+            <div class="stat-number" id="todayStudyLong">0 min</div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="goalProgress"></div>
+            </div>
+
+            <div class="progress-caption" id="goalCaption">
+                Your daily goal is 120 minutes.
+            </div>
+
+            <p class="empty">
+                Start a focus session in Study Space to build your study record.
+            </p>
+        </section>
+
+    </div>
+
+    <h2 class="section-title">Explore StudySphere</h2>
+
+    <section class="actions">
+
+        <div class="action-card">
+            <div class="stat-icon">🔎</div>
+            <h3>Find Study Partners</h3>
+            <p>Discover students with similar study habits, preferences and schedules.</p>
+            <a href="matches.html" class="action-btn">Explore Students →</a>
+        </div>
+
+        <div class="action-card">
+            <div class="stat-icon">👤</div>
+            <h3>My Profile</h3>
+            <p>View and update your study preferences, subjects and personal information.</p>
+            <a href="profile.html" class="action-btn">View Profile →</a>
+        </div>
+
+        <div class="action-card">
+            <div class="stat-icon">💌</div>
+            <h3>Connection Requests</h3>
+            <p>Check incoming study partner requests and manage your connections.</p>
+            <a href="connections.html" class="action-btn">Manage Requests →</a>
+        </div>
+
+        <div class="action-card">
+            <div class="stat-icon">⏳</div>
+            <h3>Study Space</h3>
+            <p>Focus with a timer, organize tasks, track your hours and count down to exams.</p>
+            <a href="study-space.html" class="action-btn">Open Study Space →</a>
+        </div>
+        <div class="action-card">
+            <div class="stat-icon">💬</div>
+            <h3>Messages</h3>
+            <p>Chat with your accepted study connections and stay connected while learning together.</p>
+            <a href="messages.html" class="action-btn">Open Messages →</a>
+        </div>
+
+    </section>
+
+    <div class="notice" id="statusMessage">
+        Loading your StudySphere information...
+    </div>
+
+    <div class="footer">
+        © 2026 StudySphere. Learn together. Grow together.
+    </div>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+/* ==========================================
+   STUDYSPHERE DASHBOARD
+========================================== */
+
+/* DAILY QUOTES */
+
+const quotes = [
+    ["Believe you can and you're halfway there.", "Theodore Roosevelt"],
+    ["Great things are done by a series of small things brought together.", "Vincent van Gogh"],
+    ["Success is the sum of small efforts repeated day in and day out.", "Robert Collier"],
+    ["Dream big. Start small. Act now.", "Robin Sharma"],
+    ["Your only limit is your mind.", "Unknown"],
+    ["It always seems impossible until it's done.", "Nelson Mandela"],
+    ["Don't watch the clock; do what it does. Keep going.", "Sam Levenson"],
+    ["The secret of getting ahead is getting started.", "Mark Twain"],
+    ["Small steps every day create extraordinary results.", "StudySphere"],
+    ["Focus on progress, not perfection.", "Unknown"],
+    ["Push yourself, because no one else is going to do it for you.", "Unknown"],
+    ["The future depends on what you do today.", "Mahatma Gandhi"],
+    ["Education is the passport to the future.", "Malcolm X"],
+    ["Study while others are sleeping. Work while others are wishing.", "Unknown"],
+    ["Don't stop until you're proud.", "Unknown"],
+    ["A little progress each day adds up to big results.", "Unknown"],
+    ["Your dreams are worth the effort.", "Unknown"],
+    ["Difficult roads often lead to beautiful destinations.", "Unknown"],
+    ["You are capable of amazing things.", "Unknown"],
+    ["The expert in anything was once a beginner.", "Helen Hayes"],
+    ["Great things never come from comfort zones.", "Unknown"],
+    ["Stay patient and trust your journey.", "Unknown"],
+    ["Make today count.", "Unknown"],
+    ["Work hard in silence. Let success make the noise.", "Unknown"],
+    ["Consistency is more important than perfection.", "Unknown"],
+    ["One day or day one. You decide.", "Unknown"],
+    ["Your dedication today creates your success tomorrow.", "StudySphere"],
+    ["Every accomplishment starts with the decision to try.", "John F. Kennedy"],
+    ["Be stronger than your excuses.", "Unknown"],
+    ["Keep learning. Keep growing. Keep shining.", "StudySphere"]
+];
+
+function loadDailyQuote() {
+    const today = new Date();
+    const startOfYear = new Date(today.getFullYear(), 0, 0);
+    const dayNumber = Math.floor(
+        (today - startOfYear) / 86400000
+    );
+
+    const quote = quotes[dayNumber % quotes.length];
+
+    document.getElementById("dailyQuote").textContent =
+        `"${quote[0]}"`;
+
+    document.getElementById("quoteAuthor").textContent =
+        `— ${quote[1]}`;
+}
+
+
+/* LIVE CLOCK */
+
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("liveClock").textContent =
+        now.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+
+    document.getElementById("liveDate").textContent =
+        now.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+loadDailyQuote();
+
+
+/* NOTIFICATION BADGE */
+
+let notificationRefreshTimer = null;
+
+async function loadNotificationBadge(userId) {
+    const badge = document.getElementById("notificationBadge");
+
+    if (!badge || !userId) return;
+
+    const { count, error } = await supabaseClient
+        .from("notifications")
+        .select("id", {
+            count: "exact",
+            head: true
+        })
+        .eq("user_id", userId)
+        .eq("is_read", false);
+
+    if (error) {
+        console.error("Notification badge error:", error);
+        badge.style.display = "none";
+        return;
+    }
+
+    const unreadCount = count || 0;
+
+    badge.textContent =
+        unreadCount > 99 ? "99+" : String(unreadCount);
+
+    badge.style.display =
+        unreadCount > 0 ? "inline-flex" : "none";
+}
+
+async function loadMessageBadge(userId) {
+    const { count, error } = await supabaseClient
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .eq("receiver_id", userId)
+        .eq("is_read", false);
+
+    if (error) {
+        console.error("Message badge error:", error);
+        return;
+    }
+
+    const badge = document.getElementById("messageBadge");
+
+    if (badge) {
+        badge.textContent = count || 0;
+        badge.style.display = count > 0 ? "inline-flex" : "none";
+    }
+}
+
+
+/* DATE HELPERS */
+
+function getLocalDateString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function formatMinutes(seconds) {
+    const minutes = Math.floor(seconds / 60);
+
+    if (minutes < 60) {
+        return `${minutes}m`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    return remainingMinutes > 0
+        ? `${hours}h ${remainingMinutes}m`
+        : `${hours}h`;
+}
+
+
+/* LOAD DASHBOARD */
+
+async function loadDashboard() {
+    const statusMessage = document.getElementById("statusMessage");
+
+    try {
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!session) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        const user = session.user;
+
+        // Load unread notification count
+        await loadNotificationBadge(user.id);
+        await loadMessageBadge(user.id);
+
+        // Load student profile
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("full_name, subjects")
+                .eq("id", user.id)
+                .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        const studentName =
+            profile?.full_name?.trim() || "Student";
+
+        document.getElementById("studentName").textContent =
+            studentName;
+
+        document.getElementById("topName").textContent =
+            studentName;
+
+        const subjects = Array.isArray(profile?.subjects)
+            ? profile.subjects
+            : [];
+
+        document.getElementById("totalSubjects").textContent =
+            subjects.length;
+
+
+        // Load accepted connections
+        const { count: acceptedCount, error: acceptedError } =
+            await supabaseClient
+                .from("connection_requests")
+                .select("id", {
+                    count: "exact",
+                    head: true
+                })
+                .eq("status", "accepted")
+                .or(
+                    `sender_id.eq.${user.id},receiver_id.eq.${user.id}`
+                );
+
+        if (acceptedError) throw acceptedError;
+
+        document.getElementById("totalPartners").textContent =
+            acceptedCount || 0;
+
+
+        // Load incoming pending requests
+        const { count: pendingCount, error: pendingError } =
+            await supabaseClient
+                .from("connection_requests")
+                .select("id", {
+                    count: "exact",
+                    head: true
+                })
+                .eq("receiver_id", user.id)
+                .eq("status", "pending");
+
+        if (pendingError) throw pendingError;
+
+        document.getElementById("pendingRequests").textContent =
+            pendingCount || 0;
+
+
+        // Load today's study sessions
+        const now = new Date();
+
+        const todayStart = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
+
+        const tomorrowStart = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate() + 1
+        );
+
+        const { data: sessions, error: sessionDataError } =
+            await supabaseClient
+                .from("study_sessions")
+                .select("duration_seconds, started_at, ended_at")
+                .eq("user_id", user.id)
+                .gte("started_at", todayStart.toISOString())
+                .lt("started_at", tomorrowStart.toISOString());
+
+        if (sessionDataError) throw sessionDataError;
+
+        let totalSeconds = 0;
+
+        (sessions || []).forEach(session => {
+            if (session.duration_seconds != null) {
+                totalSeconds += Number(session.duration_seconds) || 0;
+            } else if (session.started_at && session.ended_at) {
+                const start = new Date(session.started_at).getTime();
+                const end = new Date(session.ended_at).getTime();
+
+                if (end > start) {
+                    totalSeconds += Math.floor((end - start) / 1000);
+                }
+            }
+        });
+
+        const totalMinutes = Math.floor(totalSeconds / 60);
+
+        document.getElementById("todayStudy").textContent =
+            formatMinutes(totalSeconds);
+
+        document.getElementById("todayStudyLong").textContent =
+            `${totalMinutes} min`;
+
+        const dailyGoal = 120;
+        const progress = Math.min(
+            (totalMinutes / dailyGoal) * 100,
+            100
+        );
+
+        document.getElementById("goalProgress").style.width =
+            `${progress}%`;
+
+        document.getElementById("goalCaption").textContent =
+            `${totalMinutes} of ${dailyGoal} minutes completed (${Math.round(progress)}%).`;
+
+
+        // Load upcoming countdowns
+        await loadCountdowns(user.id);
+
+        statusMessage.textContent =
+            "Your StudySphere dashboard is up to date. Keep learning and growing! ✨";
+
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+
+        statusMessage.textContent =
+            "Something went wrong while loading your dashboard. Please refresh the page.";
+    }
+}
+
+/* ==========================================
+   LOAD UPCOMING COUNTDOWNS
+========================================== */
+
+async function loadCountdowns(userId) {
+    const container = document.getElementById("dashboardCountdowns");
+
+    try {
+        const { data: countdowns, error } = await supabaseClient
+            .from("study_countdowns")
+            .select("id, title, event_date, notes")
+            .eq("user_id", userId)
+            .order("event_date", { ascending: true });
+
+        if (error) throw error;
+
+        const today = getLocalDateString(new Date());
+
+        const upcoming = (countdowns || []).filter(item => {
+            return item.event_date >= today;
+        });
+
+        if (upcoming.length === 0) {
+            container.innerHTML = `
+                <p class="empty">
+                    No upcoming countdowns yet.
+                    Add your exam or important study dates in Study Space!
+                </p>
+            `;
+            return;
+        }
+
+        container.innerHTML = upcoming.slice(0, 5).map(item => {
+            const eventDate = new Date(
+                item.event_date + "T00:00:00"
+            );
+
+            const todayDate = new Date(today + "T00:00:00");
+
+            const daysLeft = Math.round(
+                (eventDate - todayDate) / 86400000
+            );
+
+            const dateText = eventDate.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+
+            return `
+                <div class="countdown-item">
+                    <div>
+                        <strong>${escapeHTML(item.title)}</strong>
+                        <small>${dateText}</small>
+                    </div>
+
+                    <div class="days-left">
+                        ${daysLeft === 0 ? "Today!" : daysLeft + " days"}
+                        <small>remaining</small>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Countdown loading error:", error);
+
+        container.innerHTML = `
+            <p class="empty">
+                Unable to load countdowns right now.
+            </p>
+        `;
+    }
+}
+
+
+/* ==========================================
+   SAFE HTML TEXT
+========================================== */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return entities[character];
+    });
+}
+
+
+/* ==========================================
+   LOGOUT
+========================================== */
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    const button = document.getElementById("logoutBtn");
+
+    button.disabled = true;
+    button.textContent = "Logging out...";
+
+    try {
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.href = "auth.html";
+
+    } catch (error) {
+        console.error("Logout error:", error);
+
+        alert("Unable to logout. Please try again.");
+
+        button.disabled = false;
+        button.textContent = "↪ Logout";
+    }
+});
+
+
+/* ==========================================
+   AUTOMATIC NOTIFICATION REFRESH
+========================================== */
+
+function startNotificationRefresh() {
+    if (notificationRefreshTimer) {
+        clearInterval(notificationRefreshTimer);
+    }
+
+    notificationRefreshTimer = setInterval(async () => {
+        const {
+            data: { session },
+            error
+        } = await supabaseClient.auth.getSession();
+
+        if (!error && session?.user?.id) {
+            loadNotificationBadge(session.user.id);
+             loadMessageBadge(session.user.id);
+        }
+    }, 15000);
+
+    document.addEventListener("visibilitychange", async () => {
+        if (document.visibilityState === "visible") {
+            const {
+                data: { session },
+                error
+            } = await supabaseClient.auth.getSession();
+
+            if (!error && session?.user?.id) {
+                loadNotificationBadge(session.user.id);
+                loadMessageBadge(session.user.id);
+            }
+        }
+    });
+}
+
+
+/* ==========================================
+   START DASHBOARD
+========================================== */
+
+loadDashboard();
+startNotificationRefresh();
+
+</script>
+ 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const themeToggle = document.getElementById("themeToggle");
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem("studysphere-theme");
+
+    if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+
+    // Update button text
+    function updateThemeButton() {
+        if (document.body.classList.contains("dark-mode")) {
+            themeToggle.textContent = "☀️ Light Mode";
+        } else {
+            themeToggle.textContent = "🌙 Dark Mode";
+        }
+    }
+
+    updateThemeButton();
+
+    // Toggle theme
+    themeToggle.addEventListener("click", function () {
+
+        document.body.classList.toggle("dark-mode");
+
+        const isDark = document.body.classList.contains("dark-mode");
+
+        localStorage.setItem(
+            "studysphere-theme",
+            isDark ? "dark" : "light"
+        );
+
+        updateThemeButton();
+    });
+
+});
+</script>
+
+</body>
+</html>

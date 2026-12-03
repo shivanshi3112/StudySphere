@@ -1,0 +1,167 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Profile | StudySphere</title>
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="index.html" class="logo">✿ StudySphere</a>
+        <a href="index.html" class="back-link">← Back to Home</a>
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+            <p class="eyebrow">LET'S GET TO KNOW YOU</p>
+            <h1>Create Your <span>Study Profile</span></h1>
+            <p>Tell us how you study. We'll help you find people who match your learning style.</p>
+        </section>
+
+        <form id="profileForm">
+
+            <!-- Student Name -->
+            <section class="form-card">
+                <h2>01. What is your name?</h2>
+                <input
+                    type="text"
+                    id="studentName"
+                    placeholder="Enter your name"
+                    required
+                >
+            </section>
+
+            <!-- Study Style -->
+            <section class="form-card">
+                <h2>02. Choose your study style</h2>
+
+                <label class="option">
+                    <input type="radio" name="studyStyle" value="Introvert" required>
+                    <span>🌿 Introvert — I prefer quiet company.</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="studyStyle" value="Social Learner">
+                    <span>💬 Social Learner — I enjoy learning together.</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="studyStyle" value="Deep Focus">
+                    <span>🎧 Deep Focus — I like distraction-free study.</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="studyStyle" value="Discussion">
+                    <span>💡 Discussion — I learn by sharing ideas.</span>
+                </label>
+            </section>
+
+            <!-- Custom Subjects -->
+            <section class="form-card">
+                <h2>03. What subjects are you studying?</h2>
+                <p class="hint">Add your own subjects. You can add multiple subjects.</p>
+
+                <div class="subject-input-area">
+                    <input
+                        type="text"
+                        id="subjectInput"
+                        placeholder="e.g. Data Structures, Mathematics..."
+                    >
+
+                    <button type="button" id="addSubjectBtn">+ Add</button>
+                </div>
+
+                <div id="subjectList" class="subject-list"></div>
+            </section>
+
+            <!-- Study Time -->
+            <section class="form-card">
+                <h2>04. When do you prefer studying?</h2>
+
+                <label class="option">
+                    <input type="radio" name="studyTime" value="Morning" required>
+                    <span>🌅 Morning</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="studyTime" value="Afternoon">
+                    <span>☀️ Afternoon</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="studyTime" value="Evening">
+                    <span>🌆 Evening</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="studyTime" value="Night">
+                    <span>🌙 Night</span>
+                </label>
+            </section>
+
+            <!-- Interaction -->
+            <section class="form-card">
+                <h2>05. How much interaction do you prefer?</h2>
+
+                <label class="option">
+                    <input type="radio" name="interaction" value="Silent" required>
+                    <span>🤫 Silent study</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="interaction" value="Occasional">
+                    <span>💭 Occasional discussion</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="interaction" value="Active">
+                    <span>🗣️ Active discussion</span>
+                </label>
+            </section>
+
+            <!-- Group Size -->
+            <section class="form-card">
+                <h2>06. Your ideal group size?</h2>
+
+                <label class="option">
+                    <input type="radio" name="groupSize" value="2-3" required>
+                    <span>2–3 students</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="groupSize" value="4-6">
+                    <span>4–6 students</span>
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="groupSize" value="7+" required>
+                    <span>7 or more students</span>
+                </label>
+            </section>
+
+            <button type="submit" class="submit-btn">
+                Save My Study Profile ✨
+            </button>
+
+        </form>
+
+        <!-- Success Message -->
+        <div id="successMessage" class="success-message" hidden>
+            <h2>You're all set! 🌷</h2>
+            <p id="profileSummary"></p>
+            <a href="index.html">Return to Homepage</a>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="profile.js"></script>
+
+</body>
+</html>

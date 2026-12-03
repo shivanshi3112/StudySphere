@@ -1,0 +1,1397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Space | StudySphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#302345;--muted:#887d96;--purple:#70568f;--dark:#30234b;--bg:#faf9ff;--white:#fff;--line:#eee9f5;--shadow:0 5px 22px #30234b0a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--dark);color:white;padding:30px 20px;display:flex;flex-direction:column;position:fixed;height:100vh;left:0;top:0;z-index:5}
+.logo{font-family:'Playfair Display',serif;font-size:27px;margin-bottom:10px}
+.tagline{color:#c7b9dc;font-size:12px;margin-bottom:35px}
+.nav-title{color:#a99abb;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;margin:20px 10px 12px}
+.nav-link{display:block;text-decoration:none;color:#ded5eb;padding:13px 14px;border-radius:10px;margin-bottom:8px;font-size:14px}
+.nav-link:hover,.nav-link.active{background:#574477;color:#fff}
+.logout{margin-top:auto;border:1px solid #806b9c;background:transparent;color:#fff;padding:12px;border-radius:10px;cursor:pointer;font:inherit}
+.main{margin-left:250px;width:calc(100% - 250px);padding:32px 42px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.topbar h1{font:30px 'Playfair Display',serif}
+.user-badge{background:white;padding:10px 16px;border-radius:30px;box-shadow:var(--shadow);font-size:13px}
+.intro{margin-bottom:22px;color:var(--muted);font-size:14px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid #f0ebf6;border-radius:18px;padding:22px;box-shadow:var(--shadow);min-width:0}
+.panel h2{font:21px 'Playfair Display',serif;margin-bottom:15px}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}
+.mode-btn,.secondary-btn,.primary-btn,.danger-btn{border:0;border-radius:9px;padding:10px 14px;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.mode-btn{background:#f3eff8;color:#70568f}
+.mode-btn.active{background:#70568f;color:#fff}
+.timer-display{text-align:center;padding:18px 5px 20px}
+.timer-mode{color:var(--muted);font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+.timer-time{font-size:clamp(48px,7vw,76px);font-weight:700;letter-spacing:2px;margin:8px 0;color:#49335f;font-variant-numeric:tabular-nums}
+.timer-status{color:var(--muted);font-size:13px;min-height:20px}
+.timer-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:18px}
+.primary-btn{background:#70568f;color:#fff;padding:12px 21px}
+.primary-btn:hover{background:#574477}
+.primary-btn:disabled,.secondary-btn:disabled{opacity:.5;cursor:not-allowed}
+.secondary-btn{background:#f1edf6;color:#5d4777}
+.danger-btn{background:#fff0f0;color:#a64d4d}
+.timer-settings{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.timer-settings input{width:62px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink)}
+.phase-note{font-size:11px;color:#70568f;background:#f6f1fb;padding:9px 12px;border-radius:9px;margin:12px auto 0;max-width:330px}
+.study-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+.summary-box{background:#f8f5fb;border-radius:11px;padding:12px}
+.summary-box strong{display:block;font-size:18px}
+.summary-box span{font-size:10px;color:var(--muted)}
+.task-form,.countdown-form{display:grid;gap:9px;margin-bottom:15px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #e8e1ef;border-radius:9px;font:13px 'DM Sans',sans-serif;color:var(--ink);background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#a58ab9;box-shadow:0 0 0 3px #a58ab91a}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.form-actions{display:flex;justify-content:flex-end}
+.list{display:grid;gap:9px}
+.list-item{display:flex;align-items:center;gap:10px;padding:12px;background:#faf8fd;border-radius:11px}
+.list-item .item-main{flex:1;min-width:0}
+.item-title{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.item-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.item-actions{display:flex;gap:6px;flex-wrap:wrap}
+.icon-btn{border:0;background:#eee8f5;color:#634b80;border-radius:7px;padding:7px 9px;cursor:pointer;font-size:11px}
+.icon-btn.delete{background:#fff0f0;color:#a64d4d}
+.task-check{width:17px;height:17px;accent-color:#70568f;flex-shrink:0}
+.completed .item-title{text-decoration:line-through;color:#9b91a5}
+.priority{font-size:10px;padding:4px 7px;border-radius:20px;background:#f0eafa;color:#70568f;margin-left:5px}
+.priority.high{background:#fff0ed;color:#b45d4c}
+.priority.low{background:#edf6ef;color:#4f8a60}
+.countdown-days{font-size:12px;font-weight:700;color:#70568f;white-space:nowrap}
+.empty{font-size:12px;color:var(--muted);padding:12px 2px;line-height:1.6}
+.subheading{font-size:14px;font-weight:700;margin:17px 0 10px}
+.message{font-size:12px;color:var(--muted);margin-top:12px;min-height:17px}
+.footer{text-align:center;margin:30px 0 5px;color:#a39aaf;font-size:12px}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}}
+@media(max-width:850px){.sidebar{width:190px}.main{margin-left:190px;width:calc(100% - 190px);padding:24px}}
+@media(max-width:600px){
+.layout{display:block}.sidebar{position:relative;width:100%;height:auto;padding:17px}
+.tagline,.nav-title{display:none}.sidebar nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.nav-link{padding:9px;margin:0;font-size:12px}.logout{margin-top:8px}
+.main{margin:0;width:100%;padding:18px}
+.topbar{align-items:flex-start;flex-direction:column}
+.form-row{grid-template-columns:1fr}
+.study-summary{grid-template-columns:1fr 1fr 1fr}
+}
+
+/* STUDY SPACE DARK MODE */
+
+body.dark-mode {
+    background: #171525;
+    color: #f3efff;
+}
+
+body.dark-mode .layout,
+body.dark-mode .main {
+    background: #171525;
+    color: #f3efff;
+}
+
+body.dark-mode .sidebar,
+body.dark-mode .topbar {
+    background: #242136;
+    color: #f3efff;
+    border-color: #39334f;
+}
+
+body.dark-mode .grid > div,
+body.dark-mode .study-summary,
+body.dark-mode .form-row {
+    background: #242136 !important;
+    color: #f3efff !important;
+    border-color: #49415f !important;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode p,
+body.dark-mode label,
+body.dark-mode .subheading {
+    color: #f3efff;
+}
+
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+    background: #302b45;
+    color: white;
+    border-color: #49415f;
+}
+
+body.dark-mode .empty,
+body.dark-mode .message,
+body.dark-mode footer {
+    color: #c4bbd8;
+}
+
+body.dark-mode .nav-link {
+    color: #ded5f7;
+}
+
+body.dark-mode .nav-link:hover,
+body.dark-mode .nav-link.active {
+    background: #39304f;
+    color: white;
+}
+
+body.dark-mode .priority {
+    background: #39304f;
+    color: #f3efff;
+}
+
+/* STUDY SPACE - COMPLETE DARK CARD FIX */
+
+body.dark-mode .panel {
+    background: #242136 !important;
+    color: #f3efff !important;
+    border: 1px solid #49415f !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .panel h2,
+body.dark-mode .panel h3,
+body.dark-mode .panel p,
+body.dark-mode .panel label,
+body.dark-mode .panel .timer-mode,
+body.dark-mode .panel .timer-time,
+body.dark-mode .panel .timer-status,
+body.dark-mode .panel .subheading {
+    color: #f3efff !important;
+}
+
+body.dark-mode .panel input,
+body.dark-mode .panel textarea,
+body.dark-mode .panel select {
+    background: #302b45 !important;
+    color: #ffffff !important;
+    border: 1px solid #62547f !important;
+}
+
+body.dark-mode .panel input::placeholder,
+body.dark-mode .panel textarea::placeholder {
+    color: #c4bbd8 !important;
+}
+
+body.dark-mode .panel .empty,
+body.dark-mode .panel .message,
+body.dark-mode .panel .countdown-days {
+    color: #c4bbd8 !important;
+}
+
+body.dark-mode .panel .mode-btn,
+body.dark-mode .panel .secondary-btn {
+    background: #39304f;
+    color: #f3efff;
+    border-color: #62547f;
+}
+
+/* STUDY SPACE — IMPROVED DARK MODE TEXT CONTRAST */
+
+.panel h2,
+.panel h3,
+.panel h4,
+.panel p,
+.panel label,
+.panel .timer-mode,
+.panel .timer-status,
+.panel .phase-note,
+.panel .subheading {
+    color: #f5f0ff !important;
+}
+
+.panel .empty,
+.panel .message,
+.panel .countdown-days,
+.panel small {
+    color: #d8cbea !important;
+}
+
+.panel input,
+.panel textarea,
+.panel select {
+    color: #ffffff !important;
+}
+
+.panel input::placeholder,
+.panel textarea::placeholder {
+    color: #d1c5e5 !important;
+    opacity: 1;
+}
+
+.panel button:disabled {
+    color: #e5dcef !important;
+    opacity: 0.75;
+}
+
+/* Make the timer message readable */
+.panel .phase-note {
+    color: #49365f !important;
+    background: #eee5fa !important;
+    border: 1px solid #cbb8e8 !important;
+}
+
+/* ===== STUDY SPACE: CLEAR USERNAME & STUDY STATS ===== */
+
+/* Username in the top-right corner */
+.user-badge {
+    background: #fff !important;
+    color: #302345 !important;
+    border: 2px solid #d9c8ed;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(30, 15, 55, 0.15);
+    min-width: 180px;
+    text-align: center;
+}
+
+.user-badge span {
+    color: #302345 !important;
+    font-weight: 800;
+}
+
+/* Three study statistics */
+.study-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.summary-box {
+    background: #fff !important;
+    border: 1px solid #e2d5f0;
+    border-radius: 14px;
+    padding: 18px 12px;
+    text-align: center;
+    min-height: 105px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(30, 15, 55, 0.08);
+}
+
+/* Actual study time and session count */
+.summary-box strong {
+    display: block;
+    color: #4b3269 !important;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Statistics labels */
+.summary-box span {
+    display: block;
+    color: #655575 !important;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Keep statistics readable on smaller screens */
+@media (max-width: 600px) {
+    .study-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .summary-box {
+        padding: 14px 5px;
+        min-height: 95px;
+    }
+
+    .summary-box strong {
+        font-size: 19px;
+    }
+
+    .summary-box span {
+        font-size: 10px;
+    }
+
+    .user-badge {
+        min-width: 160px;
+    }
+}
+
+/* ===== STUDY SPACE: CLEAR CONTRAST FIX ===== */
+
+body {
+    background: #f5f0ff !important;
+    color: #302345 !important;
+}
+
+.main {
+    color: #302345 !important;
+}
+
+.panel {
+    background: #ffffff !important;
+    border: 1px solid #d9c8ed !important;
+    color: #302345 !important;
+}
+
+.panel h2 {
+    color: #392653 !important;
+    font-weight: 700 !important;
+}
+
+.intro {
+    color: #59476f !important;
+}
+
+.timer-mode {
+    color: #624a80 !important;
+    font-weight: 700 !important;
+}
+
+.timer-time {
+    color: #4b2d79 !important;
+    font-weight: 800 !important;
+}
+
+.timer-status {
+    color: #59476f !important;
+    font-weight: 500 !important;
+}
+
+.timer-settings {
+    color: #49365f !important;
+    font-weight: 600 !important;
+}
+
+.timer-settings input {
+    background: #ffffff !important;
+    color: #302345 !important;
+    border: 2px solid #b69ad8 !important;
+    font-weight: 700 !important;
+}
+
+.subheading {
+    color: #49335f !important;
+    font-weight: 700 !important;
+}
+
+.empty,
+.message {
+    color: #59476f !important;
+    font-weight: 500 !important;
+}
+
+.item-title {
+    color: #302345 !important;
+    font-weight: 700 !important;
+}
+
+.item-meta {
+    color: #625371 !important;
+}
+
+.summary-box {
+    background: #eee5fb !important;
+    border: 1px solid #d5c1ed !important;
+}
+
+.summary-box strong {
+    color: #4b2d79 !important;
+    font-weight: 800 !important;
+}
+
+.summary-box span {
+    color: #59476f !important;
+    font-weight: 600 !important;
+}
+
+input,
+textarea,
+select {
+    background: #ffffff !important;
+    color: #302345 !important;
+    border: 2px solid #c8b2e2 !important;
+    font-weight: 500 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #756582 !important;
+    opacity: 1 !important;
+}
+
+.mode-btn,
+.secondary-btn {
+    font-weight: 700 !important;
+}
+
+.primary-btn {
+    background: #7650a8 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+.countdown-days {
+    color: #5b358f !important;
+    font-weight: 800 !important;
+}
+
+.footer {
+    color: #625371 !important;
+}
+
+/* Readability improvements for Study Space */
+
+.intro,
+.timer-mode,
+.timer-status,
+.timer-settings,
+.empty,
+.item-meta,
+.summary-box span,
+.message,
+.footer {
+    color: #554366 !important;
+    opacity: 1 !important;
+}
+
+.timer-settings label {
+    color: #49335f !important;
+    font-weight: 600 !important;
+}
+
+.subheading {
+    color: #49335f !important;
+    font-weight: 700 !important;
+}
+
+.summary-box span {
+    display: block;
+    font-size: 12px !important;
+}
+
+.timer-mode {
+    font-weight: 700 !important;
+    letter-spacing: 1.5px;
+}
+
+.timer-status {
+    font-weight: 500 !important;
+}
+
+
+/* ===== STUDY SPACE TEXT VISIBILITY FIX ===== */
+
+/* Timer heading and instructions */
+#timerModeLabel,
+#timerStatus,
+#timerMessage {
+    color: #302345 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 600 !important;
+}
+
+/* Focus and break minute labels */
+#pomodoroSettings,
+#pomodoroSettings label {
+    color: #302345 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 600 !important;
+}
+
+/* To-do and countdown section headings */
+.panel .subheading {
+    color: #302345 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 700 !important;
+}
+
+/* Empty task and countdown messages */
+#taskList .empty,
+#countdownList .empty,
+.panel .empty {
+    color: #554366 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 500 !important;
+}
+
+/* Task and countdown messages */
+#taskMessage,
+#countdownMessage {
+    color: #554366 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Task details and upcoming date details */
+.item-meta,
+.countdown-days {
+    color: #554366 !important;
+    opacity: 1 !important;
+}
+
+/* Input placeholder text */
+input::placeholder,
+textarea::placeholder {
+    color: #756487 !important;
+    opacity: 1 !important;
+}
+
+/* Timer setting inputs */
+#focusMinutes,
+#breakMinutes {
+    color: #302345 !important;
+    background: #ffffff !important;
+}
+
+/* Make sure text inside the panels is not faded */
+.panel {
+    opacity: 1 !important;
+}
+
+
+
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo">StudySphere.</div>
+  <div class="tagline">Find your perfect study circle.</div>
+  <nav>
+    <div class="nav-title">Main Menu</div>
+    <a href="dashboard.html" class="nav-link">⌂ Dashboard</a>
+    <a href="matches.html" class="nav-link">♧ Find Study Partners</a>
+    <a href="study-space.html" class="nav-link active">◷ Study Space</a>
+    <a href="profile.html" class="nav-link">♙ My Profile</a>
+    <div class="nav-title">Account</div>
+    <a href="connections.html" class="nav-link">♡ My Connections</a>
+    <a href="index.html" class="nav-link">⌂ Main Website</a>
+  </nav>
+  <button class="logout" id="logoutBtn">↪ Logout</button>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <h1>Study Space ✨</h1>
+    <div class="user-badge">♡ <span id="studentName">Student</span></div>
+  </header>
+
+  <p class="intro">A calm space to focus, organize your day and keep your important dates in sight. Your tasks, countdowns and completed study sessions are saved to your account.</p>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Focus Timer</h2>
+
+      <div class="mode-tabs">
+        <button class="mode-btn active" data-mode="pomodoro">Pomodoro</button>
+        <button class="mode-btn" data-mode="stopwatch">Stopwatch</button>
+      </div>
+
+      <div class="timer-display">
+        <div class="timer-mode" id="timerModeLabel">FOCUS SESSION</div>
+        <div class="timer-time" id="timerDisplay">25:00</div>
+        <div class="timer-status" id="timerStatus">Ready when you are. Take one task at a time.</div>
+
+        <div class="phase-note" id="phaseNote">Your next focus session is ready. Click Start when you're ready.</div>
+
+        <div class="timer-controls">
+          <button class="primary-btn" id="startBtn">Start focus</button>
+          <button class="secondary-btn" id="pauseBtn" disabled>Pause</button>
+          <button class="secondary-btn" id="finishBtn">Finish &amp; Save</button>
+          <button class="secondary-btn" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="timer-settings" id="pomodoroSettings">
+          <label for="focusMinutes">Focus minutes</label>
+          <input type="number" id="focusMinutes" min="1" max="180" value="25">
+          <label for="breakMinutes">Break minutes</label>
+          <input type="number" id="breakMinutes" min="1" max="60" value="5">
+        </div>
+      </div>
+
+      <div class="study-summary">
+        <div class="summary-box"><strong id="todayHours">0m</strong><span>Studied today</span></div>
+        <div class="summary-box"><strong id="weekHours">0m</strong><span>Last 7 days</span></div>
+        <div class="summary-box"><strong id="sessionCount">0</strong><span>Sessions saved</span></div>
+      </div>
+      <p class="message" id="timerMessage" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" id="tasks">
+      <h2>My To-Do List</h2>
+      <form class="task-form" id="taskForm">
+        <input id="taskTitle" type="text" maxlength="120" placeholder="What do you need to do?" required>
+        <div class="form-row">
+          <select id="taskPriority">
+            <option value="low">Low priority</option>
+            <option value="medium" selected>Medium priority</option>
+            <option value="high">High priority</option>
+          </select>
+          <input id="taskDueDate" type="date" aria-label="Task due date">
+        </div>
+        <textarea id="taskDescription" rows="2" maxlength="400" placeholder="Optional note"></textarea>
+        <div class="form-actions"><button class="primary-btn" type="submit">+ Add task</button></div>
+      </form>
+      <div class="subheading">Your tasks</div>
+      <div class="list" id="taskList"><p class="empty">Loading tasks...</p></div>
+      <p class="message" id="taskMessage" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" id="countdowns">
+      <h2>Exam &amp; Event Countdowns</h2>
+      <form class="countdown-form" id="countdownForm">
+        <input id="countdownTitle" type="text" maxlength="100" placeholder="e.g. GATE 2027, Semester Exams" required>
+        <div class="form-row">
+          <input id="countdownDate" type="date" required aria-label="Event date">
+          <input id="countdownNotes" type="text" maxlength="250" placeholder="Optional note">
+        </div>
+        <div class="form-actions"><button class="primary-btn" type="submit">+ Add countdown</button></div>
+      </form>
+      <div class="subheading">Upcoming dates</div>
+      <div class="list" id="countdownList"><p class="empty">Loading countdowns...</p></div>
+      <p class="message" id="countdownMessage" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Your Study Records</h2>
+      <p class="empty">Your completed focus sessions are stored in your account. Use the timer to build your study history over time.</p>
+      <div class="subheading">Helpful routine</div>
+      <div class="list">
+        <div class="list-item">
+          <div class="item-main">
+            <div class="item-title">Choose one clear task</div>
+            <div class="item-meta">Decide what you want to finish before starting.</div>
+          </div>✦
+        </div>
+        <div class="list-item">
+          <div class="item-main">
+            <div class="item-title">Focus without multitasking</div>
+            <div class="item-meta">Pause the timer if you stop studying.</div>
+          </div>◷
+        </div>
+        <div class="list-item">
+          <div class="item-main">
+            <div class="item-title">Review your progress</div>
+            <div class="item-meta">Check your study time and plan the next session.</div>
+          </div>✓
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">© 2026 StudySphere. Learn together. Grow together.</div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+let currentUser = null;
+
+let timerMode = "pomodoro";
+let timerState = "idle";
+let pomodoroPhase = "focus";
+
+let timerInterval = null;
+let remainingSeconds = 25 * 60;
+let accumulatedSeconds = 0;
+let activeStartedAt = null;
+let isSaving = false;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
+}
+
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function daysRemaining(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  const target = Date.UTC(year, month - 1, day);
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / 86400000);
+}
+
+function prettyDate(dateString) {
+  return new Date(dateString + "T00:00:00").toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function formatDuration(seconds) {
+  const totalMinutes = Math.floor(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return hours ? `${hours}h ${minutes}m` : `${totalMinutes}m`;
+}
+
+function getPhaseDuration() {
+  if (pomodoroPhase === "break") {
+    return Math.max(1, Number($("breakMinutes").value) || 5) * 60;
+  }
+  return Math.max(1, Number($("focusMinutes").value) || 25) * 60;
+}
+
+function getElapsedNow() {
+  return accumulatedSeconds +
+    (timerState === "running" && activeStartedAt
+      ? Math.floor((Date.now() - activeStartedAt) / 1000)
+      : 0);
+}
+
+function updatePhaseDisplay() {
+  if (timerMode === "stopwatch") {
+    $("phaseNote").textContent = "Stopwatch mode: track your study time freely.";
+    $("finishBtn").textContent = "Finish & Save";
+    return;
+  }
+
+  if (pomodoroPhase === "break") {
+    $("phaseNote").textContent = "Break time! Relax, stretch and recharge. Your next focus session will wait for you.";
+    $("finishBtn").textContent = "Skip Break";
+  } else {
+    $("phaseNote").textContent = "Your next focus session is ready. Click Start when you're ready.";
+    $("finishBtn").textContent = "Finish & Save";
+  }
+}
+
+function renderTimer() {
+  let seconds;
+
+  if (timerMode === "stopwatch") {
+    seconds = getElapsedNow();
+  } else if (timerState === "running") {
+    seconds = Math.max(0, getPhaseDuration() - getElapsedNow());
+  } else {
+    seconds = remainingSeconds;
+  }
+
+  seconds = Math.max(0, seconds);
+
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+
+  $("timerDisplay").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(secs).padStart(2, "0");
+
+  $("timerModeLabel").textContent =
+    timerMode === "stopwatch"
+      ? "STOPWATCH"
+      : pomodoroPhase === "break"
+        ? "BREAK TIME"
+        : "FOCUS SESSION";
+
+  $("startBtn").textContent =
+    timerState === "paused" ? "Resume" :
+    timerState === "running" ? "Running" :
+    pomodoroPhase === "break" && timerMode === "pomodoro" ? "Start break" :
+    "Start focus";
+
+  $("startBtn").disabled = timerState === "running" || isSaving;
+  $("pauseBtn").disabled = timerState !== "running" || isSaving;
+
+  updatePhaseDisplay();
+}
+
+function setTimerStatus(message) {
+  $("timerStatus").textContent = message;
+}
+
+function stopInterval() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function resetTimer() {
+  stopInterval();
+  timerState = "idle";
+  pomodoroPhase = "focus";
+  accumulatedSeconds = 0;
+  activeStartedAt = null;
+  remainingSeconds = Math.max(1, Number($("focusMinutes").value) || 25) * 60;
+
+  setTimerStatus("Ready when you are. Take one task at a time.");
+  renderTimer();
+}
+
+function setMode(mode) {
+  if (timerState === "running" || timerState === "paused" || isSaving) {
+    $("timerMessage").textContent = "Finish or reset the current timer before switching modes.";
+    return;
+  }
+
+  timerMode = mode;
+
+  document.querySelectorAll(".mode-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.mode === mode);
+  });
+
+  $("pomodoroSettings").style.display = mode === "pomodoro" ? "flex" : "none";
+
+  resetTimer();
+}
+
+function startTimer() {
+  if (timerState === "running" || isSaving) return;
+
+  if (timerMode === "pomodoro" && timerState === "idle") {
+    remainingSeconds = getPhaseDuration();
+    accumulatedSeconds = 0;
+  }
+
+  activeStartedAt = Date.now();
+  timerState = "running";
+
+  if (timerMode === "pomodoro" && pomodoroPhase === "break") {
+    setTimerStatus("Enjoy your break. Your next focus session is manual.");
+  } else {
+    setTimerStatus("You're doing great. Stay with your task.");
+  }
+
+  $("timerMessage").textContent = "";
+  renderTimer();
+
+  timerInterval = setInterval(tickTimer, 250);
+}
+
+function tickTimer() {
+  if (timerMode === "stopwatch") {
+    renderTimer();
+    return;
+  }
+
+  const elapsed = getElapsedNow();
+  const phaseDuration = getPhaseDuration();
+
+  remainingSeconds = Math.max(0, phaseDuration - elapsed);
+
+  if (remainingSeconds <= 0) {
+    stopInterval();
+    accumulatedSeconds = phaseDuration;
+    activeStartedAt = null;
+    timerState = "idle";
+
+    if (pomodoroPhase === "focus") {
+      completeFocusSession(phaseDuration);
+    } else {
+      completeBreak();
+    }
+    return;
+  }
+
+  renderTimer();
+}
+
+function completeFocusSession(duration) {
+  $("timerMessage").textContent = "Focus complete! Your break is starting.";
+  setTimerStatus("Great work! Time to take a break.");
+
+  // Start the break automatically.
+  pomodoroPhase = "break";
+  accumulatedSeconds = 0;
+  remainingSeconds = Math.max(1, Number($("breakMinutes").value) || 5) * 60;
+  activeStartedAt = Date.now();
+  timerState = "running";
+
+  renderTimer();
+  timerInterval = setInterval(tickTimer, 250);
+
+  // Save only the focus session, not the break.
+  saveSession(duration, "pomodoro");
+}
+
+function completeBreak() {
+  stopInterval();
+  timerState = "idle";
+  pomodoroPhase = "focus";
+  accumulatedSeconds = 0;
+  activeStartedAt = null;
+  remainingSeconds = Math.max(1, Number($("focusMinutes").value) || 25) * 60;
+
+  setTimerStatus("Break complete! Click Start when you're ready for your next focus session.");
+  $("timerMessage").textContent = "Your break is over. Take a breath and start your next focus session whenever you're ready.";
+
+  renderTimer();
+
+  // A browser notification is optional; the page still works without permission.
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("StudySphere", {
+      body: "Break complete! Your next focus session is ready."
+    });
+  }
+}
+
+async function pauseTimer() {
+  if (timerState !== "running") return;
+
+  accumulatedSeconds = getElapsedNow();
+  stopInterval();
+  activeStartedAt = null;
+  timerState = "paused";
+
+  if (timerMode === "pomodoro") {
+    remainingSeconds = Math.max(0, getPhaseDuration() - accumulatedSeconds);
+  }
+
+  setTimerStatus("Paused. Resume when you're ready.");
+  renderTimer();
+}
+
+async function saveSession(duration, type) {
+  if (isSaving || !currentUser || duration < 1) return;
+
+  isSaving = true;
+  renderTimer();
+
+  const end = new Date();
+  const startTime = new Date(end.getTime() - duration * 1000);
+
+  try {
+    const { error } = await supabaseClient
+      .from("study_sessions")
+      .insert({
+        user_id: currentUser.id,
+        session_type: type,
+        started_at: startTime.toISOString(),
+        ended_at: end.toISOString(),
+        duration_seconds: Math.floor(duration)
+      });
+
+    if (error) throw error;
+
+    $("timerMessage").textContent = `Saved ${formatDuration(duration)} to your study records.`;
+    await loadStudySummary();
+  } catch (error) {
+    console.error("Study session save error:", error);
+    $("timerMessage").textContent = "Could not save this session: " + error.message;
+  } finally {
+    isSaving = false;
+    renderTimer();
+  }
+}
+
+async function finishTimer() {
+  if (isSaving) return;
+
+  // Finish or skip a break without saving it as study time.
+  if (timerMode === "pomodoro" && pomodoroPhase === "break") {
+    stopInterval();
+    timerState = "idle";
+    pomodoroPhase = "focus";
+    accumulatedSeconds = 0;
+    activeStartedAt = null;
+    remainingSeconds = Math.max(1, Number($("focusMinutes").value) || 25) * 60;
+
+    setTimerStatus("Break skipped. Click Start when you're ready to focus.");
+    $("timerMessage").textContent = "Break skipped. Your next focus session is ready.";
+    renderTimer();
+    return;
+  }
+
+  if (timerState === "idle" && accumulatedSeconds === 0) {
+    $("timerMessage").textContent = "Start a focus session before saving.";
+    return;
+  }
+
+  if (timerState === "running") {
+    accumulatedSeconds = getElapsedNow();
+    stopInterval();
+    activeStartedAt = null;
+    timerState = "paused";
+  }
+
+  const duration = accumulatedSeconds;
+
+  if (duration < 1) {
+    $("timerMessage").textContent = "Study for at least one second before saving.";
+    return;
+  }
+
+  const type = timerMode;
+  await saveSession(duration, type);
+
+  if (timerMode === "pomodoro") {
+    resetTimer();
+    setTimerStatus("Session saved. Ready for another focus session?");
+  } else {
+    resetTimer();
+    setTimerStatus("Stopwatch session saved. Ready when you are.");
+  }
+
+  renderTimer();
+}
+
+async function loadStudySummary() {
+  const now = new Date();
+
+  const todayStart = new Date(
+    now.getFullYear(), now.getMonth(), now.getDate()
+  ).toISOString();
+
+  const weekStart = new Date(
+    now.getFullYear(), now.getMonth(), now.getDate() - 6
+  ).toISOString();
+
+  const { data, error } = await supabaseClient
+    .from("study_sessions")
+    .select("started_at,duration_seconds")
+    .eq("user_id", currentUser.id)
+    .gte("started_at", weekStart)
+    .order("started_at", { ascending: false });
+
+  if (error) throw error;
+
+  const rows = data || [];
+
+  const todaySeconds = rows
+    .filter(row => row.started_at >= todayStart)
+    .reduce((sum, row) => sum + Number(row.duration_seconds || 0), 0);
+
+  const weekSeconds = rows
+    .reduce((sum, row) => sum + Number(row.duration_seconds || 0), 0);
+
+  $("todayHours").textContent = formatDuration(todaySeconds);
+  $("weekHours").textContent = formatDuration(weekSeconds);
+  $("sessionCount").textContent = rows.length;
+}
+
+async function loadTasks() {
+  const { data, error } = await supabaseClient
+    .from("study_tasks")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("is_completed", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  const list = $("taskList");
+
+  if (!data || !data.length) {
+    list.innerHTML = '<p class="empty">No tasks yet. Add one above to plan your day.</p>';
+    return;
+  }
+
+  list.innerHTML = data.map(task => `
+    <div class="list-item ${task.is_completed ? "completed" : ""}">
+      <input class="task-check" type="checkbox"
+        data-action="toggle" data-id="${task.id}"
+        ${task.is_completed ? "checked" : ""}
+        aria-label="Mark task complete">
+
+      <div class="item-main">
+        <div class="item-title">
+          ${escapeHTML(task.title)}
+          <span class="priority ${task.priority}">${escapeHTML(task.priority)}</span>
+        </div>
+        <div class="item-meta">
+          ${task.due_date ? "Due " + prettyDate(task.due_date) : "No due date"}
+          ${task.description ? " · " + escapeHTML(task.description) : ""}
+        </div>
+      </div>
+
+      <div class="item-actions">
+        <button class="icon-btn delete" data-action="delete" data-id="${task.id}">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function addTask(event) {
+  event.preventDefault();
+
+  const title = $("taskTitle").value.trim();
+  if (!title) return;
+
+  const payload = {
+    user_id: currentUser.id,
+    title,
+    description: $("taskDescription").value.trim(),
+    priority: $("taskPriority").value,
+    due_date: $("taskDueDate").value || null
+  };
+
+  const { error } = await supabaseClient
+    .from("study_tasks")
+    .insert(payload);
+
+  if (error) {
+    $("taskMessage").textContent = "Could not add task: " + error.message;
+    return;
+  }
+
+  $("taskForm").reset();
+  $("taskPriority").value = "medium";
+  $("taskMessage").textContent = "Task added.";
+  await loadTasks();
+}
+
+async function handleTaskDelete(event) {
+  const target = event.target.closest('[data-action="delete"]');
+  if (!target) return;
+
+  const { error } = await supabaseClient
+    .from("study_tasks")
+    .delete()
+    .eq("id", target.dataset.id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    $("taskMessage").textContent = "Task update failed: " + error.message;
+    return;
+  }
+
+  await loadTasks();
+}
+
+async function handleTaskToggle(event) {
+  const target = event.target;
+
+  if (!target.matches('input[data-action="toggle"]')) return;
+
+  const { error } = await supabaseClient
+    .from("study_tasks")
+    .update({ is_completed: target.checked })
+    .eq("id", target.dataset.id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    $("taskMessage").textContent = "Task update failed: " + error.message;
+    return;
+  }
+
+  await loadTasks();
+}
+
+async function loadCountdowns() {
+  const { data, error } = await supabaseClient
+    .from("study_countdowns")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("event_date", { ascending: true });
+
+  if (error) throw error;
+
+  const list = $("countdownList");
+
+  if (!data || !data.length) {
+    list.innerHTML = '<p class="empty">No countdowns yet. Add your next exam, deadline or important event.</p>';
+    return;
+  }
+
+  list.innerHTML = data.map(item => {
+    const days = daysRemaining(item.event_date);
+
+    const status = days < 0
+      ? `${Math.abs(days)} days ago`
+      : days === 0
+        ? "Today"
+        : days === 1
+          ? "1 day left"
+          : `${days} days left`;
+
+    return `
+      <div class="list-item">
+        <div class="item-main">
+          <div class="item-title">${escapeHTML(item.title)}</div>
+          <div class="item-meta">
+            ${prettyDate(item.event_date)}
+            ${item.notes ? " · " + escapeHTML(item.notes) : ""}
+          </div>
+        </div>
+        <div class="countdown-days">${status}</div>
+        <button class="icon-btn delete" data-countdown-delete="${item.id}">Delete</button>
+      </div>
+    `;
+  }).join("");
+}
+
+async function addCountdown(event) {
+  event.preventDefault();
+
+  const title = $("countdownTitle").value.trim();
+  const date = $("countdownDate").value;
+
+  if (!title || !date) return;
+
+  const { error } = await supabaseClient
+    .from("study_countdowns")
+    .insert({
+      user_id: currentUser.id,
+      title,
+      event_date: date,
+      notes: $("countdownNotes").value.trim()
+    });
+
+  if (error) {
+    $("countdownMessage").textContent = "Could not add countdown: " + error.message;
+    return;
+  }
+
+  $("countdownForm").reset();
+  $("countdownMessage").textContent = "Countdown added.";
+  await loadCountdowns();
+}
+
+async function handleCountdownDelete(event) {
+  const button = event.target.closest("[data-countdown-delete]");
+  if (!button) return;
+
+  if (!confirm("Delete this countdown?")) return;
+
+  const { error } = await supabaseClient
+    .from("study_countdowns")
+    .delete()
+    .eq("id", button.dataset.countdownDelete)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    $("countdownMessage").textContent = "Could not delete countdown: " + error.message;
+    return;
+  }
+
+  await loadCountdowns();
+}
+
+async function initialize() {
+  try {
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (!session) {
+      window.location.href = "auth.html";
+      return;
+    }
+
+    currentUser = session.user;
+
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("full_name")
+      .eq("id", currentUser.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    $("studentName").textContent = profile.full_name || "Student";
+
+    resetTimer();
+
+    await Promise.all([
+      loadTasks(),
+      loadCountdowns(),
+      loadStudySummary()
+    ]);
+
+  } catch (error) {
+    console.error(error);
+    $("timerMessage").textContent = "Unable to load Study Space: " + error.message;
+    $("taskMessage").textContent = "Check your connection and Supabase permissions.";
+  }
+}
+
+// Timer controls
+document.querySelectorAll(".mode-btn").forEach(button => {
+  button.addEventListener("click", () => setMode(button.dataset.mode));
+});
+
+$("startBtn").addEventListener("click", startTimer);
+$("pauseBtn").addEventListener("click", pauseTimer);
+$("finishBtn").addEventListener("click", finishTimer);
+
+$("resetBtn").addEventListener("click", () => {
+  if (timerState === "running" || timerState === "paused") {
+    if (!confirm("Reset this timer? The current unsaved session will be discarded.")) {
+      return;
+    }
+  }
+
+  resetTimer();
+  $("timerMessage").textContent = "Timer reset. Your unsaved time was not saved.";
+});
+
+$("focusMinutes").addEventListener("change", () => {
+  if (timerState === "idle" && timerMode === "pomodoro") resetTimer();
+});
+
+$("breakMinutes").addEventListener("change", () => {
+  if (timerState === "idle" && timerMode === "pomodoro" && pomodoroPhase === "break") {
+    remainingSeconds = getPhaseDuration();
+    renderTimer();
+  }
+});
+
+// Task controls
+$("taskForm").addEventListener("submit", addTask);
+$("taskList").addEventListener("click", handleTaskDelete);
+$("taskList").addEventListener("change", handleTaskToggle);
+
+// Countdown controls
+$("countdownForm").addEventListener("submit", addCountdown);
+$("countdownList").addEventListener("click", handleCountdownDelete);
+
+// Logout
+$("logoutBtn").addEventListener("click", async () => {
+  stopInterval();
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  window.location.href = "auth.html";
+});
+
+initialize();
+</script>
+
+<script>
+(function () {
+    const savedTheme = localStorage.getItem("studysphere-theme");
+
+    if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+    } else {
+        document.body.classList.remove("dark-mode");
+    }
+})();
+</script>
+
+</body>
+</html>

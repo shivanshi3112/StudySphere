@@ -1,0 +1,770 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Connections | StudySphere</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #faf9ff;
+            color: #302345;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #30234b;
+            color: white;
+            padding: 30px 20px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font: 700 27px 'Playfair Display', serif;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            color: #c7b9dc;
+            font-size: 12px;
+            margin-bottom: 40px;
+        }
+
+        .nav-title {
+            color: #a99abb;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 20px 10px 12px;
+        }
+
+        .nav-link {
+            display: block;
+            color: #ded5eb;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 10px;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #574477;
+            color: white;
+        }
+
+        .logout {
+            margin-top: auto;
+            padding: 12px;
+            border: 1px solid #806b9c;
+            border-radius: 10px;
+            color: white;
+            background: transparent;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        h1 {
+            font-size: 30px;
+        }
+
+        .user-badge {
+            background: white;
+            padding: 11px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        .intro {
+            background: linear-gradient(120deg, #70568f, #a58ab9);
+            color: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .intro h2 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .intro p {
+            color: #f0e9f7;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e8e1ef;
+            margin-bottom: 22px;
+        }
+
+        .tab {
+            border: none;
+            background: transparent;
+            color: #81758e;
+            padding: 13px 17px;
+            cursor: pointer;
+            font: 600 14px 'DM Sans', sans-serif;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #70568f;
+            border-bottom-color: #70568f;
+        }
+
+        .section-title {
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .request-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .request-card {
+            background: white;
+            border: 1px solid #eee9f4;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #eee5f7;
+            color: #70568f;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .student-name {
+            font-weight: 700;
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .student-email {
+            color: #968ba2;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font: 600 12px 'DM Sans', sans-serif;
+        }
+
+        .accept {
+            background: #e4f5e9;
+            color: #267443;
+        }
+
+        .reject {
+            background: #fce8e8;
+            color: #b34040;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #fff3d9;
+            color: #9a6c18;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status.accepted {
+            background: #e4f5e9;
+            color: #267443;
+        }
+
+        .status.rejected {
+            background: #fce8e8;
+            color: #b34040;
+        }
+
+        .empty {
+            background: white;
+            padding: 45px 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: #93889f;
+            line-height: 1.8;
+        }
+
+        .empty-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 9px;
+            background: #eee8f7;
+            color: #574477;
+            font-size: 13px;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .message.error {
+            background: #fce8e8;
+            color: #a83232;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 18px;
+            }
+
+            .layout {
+                display: block;
+            }
+
+            .tagline,
+            .nav-title {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+                margin: 12px 0;
+            }
+
+            .nav-link {
+                padding: 9px;
+                margin: 0;
+                font-size: 12px;
+            }
+
+            .logout {
+                margin-top: 10px;
+            }
+
+            .main {
+                margin: 0;
+                width: 100%;
+                padding: 22px 16px;
+            }
+
+            .request-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .actions {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">StudySphere.</div>
+        <div class="tagline">Find your perfect study circle.</div>
+
+        <nav>
+            <div class="nav-title">Main Menu</div>
+            <a href="dashboard.html" class="nav-link">⌂ Dashboard</a>
+            <a href="matches.html" class="nav-link">♧ Find Study Partners</a>
+            <a href="profile.html" class="nav-link">♙ My Profile</a>
+            <a href="connections.html" class="nav-link active">♡ My Connections</a>
+            <div class="nav-title">Account</div>
+            <a href="index.html" class="nav-link">⌂ Main Website</a>
+        </nav>
+
+        <button class="logout" id="logoutBtn">↪ Logout</button>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>My Connections</h1>
+            <div class="user-badge">
+                ♡ <span id="topName">Student</span>
+            </div>
+        </header>
+
+        <section class="intro">
+            <h2>Your Study Community 💜</h2>
+            <p>
+                Manage your study partner requests, connect with
+                new students and grow your learning community.
+            </p>
+        </section>
+
+        <div id="message" class="message"></div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="incoming">
+                Incoming Requests
+            </button>
+
+            <button class="tab" data-tab="sent">
+                Sent Requests
+            </button>
+
+            <button class="tab" data-tab="connections">
+                My Connections
+            </button>
+        </div>
+
+        <h2 class="section-title" id="sectionTitle">
+            Incoming Requests
+        </h2>
+
+        <div id="requestList" class="request-list">
+            <div class="empty">Loading your connections...</div>
+        </div>
+
+    </main>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+
+let currentUser = null;
+let currentTab = "incoming";
+
+const requestList = document.getElementById("requestList");
+const sectionTitle = document.getElementById("sectionTitle");
+const messageBox = document.getElementById("message");
+
+function showMessage(text, isError = false) {
+    messageBox.textContent = text;
+    messageBox.classList.toggle("error", isError);
+    messageBox.style.display = "block";
+}
+
+function hideMessage() {
+    messageBox.style.display = "none";
+}
+
+function setLoading(text) {
+    requestList.innerHTML =
+        `<div class="empty">${text}</div>`;
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function getName(profile, id) {
+    return profile?.full_name || "StudySphere Student";
+}
+
+function renderCard(request, profile, mode) {
+
+    const otherId = mode === "incoming"
+        ? request.sender_id
+        : request.receiver_id;
+
+    const name = getName(profile, otherId);
+    const safeName = escapeHTML(name);
+    const initial = escapeHTML(name.charAt(0).toUpperCase());
+
+    let buttons = "";
+
+    if (mode === "incoming") {
+        buttons = `
+            <div class="actions">
+                <button class="btn accept"
+                    data-action="accept"
+                    data-id="${escapeHTML(request.id)}">
+                    ✓ Accept
+                </button>
+
+                <button class="btn reject"
+                    data-action="reject"
+                    data-id="${escapeHTML(request.id)}">
+                    ✕ Reject
+                </button>
+            </div>`;
+    } else {
+        buttons = `
+            <div class="actions">
+                <span class="status ${request.status}">
+                    ${escapeHTML(request.status.toUpperCase())}
+                </span>
+            </div>`;
+    }
+
+    return `
+        <article class="request-card">
+            <div class="student-info">
+                <div class="avatar">${initial}</div>
+                <div>
+                    <div class="student-name">${safeName}</div>
+                    <div class="student-email">
+                        ${mode === "incoming"
+                            ? "Sent you a connection request"
+                            : mode === "sent"
+                                ? "Your connection request"
+                                : "Your study partner"}
+                    </div>
+                </div>
+            </div>
+            ${buttons}
+        </article>`;
+}
+
+
+async function loadProfiles(ids) {
+
+    const uniqueIds = [...new Set(ids)].filter(Boolean);
+
+    if (!uniqueIds.length) return {};
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", uniqueIds);
+
+    if (error) throw error;
+
+    const profiles = {};
+
+    (data || []).forEach(profile => {
+        profiles[profile.id] = profile;
+    });
+
+    return profiles;
+}
+
+
+async function loadRequests(mode) {
+
+    hideMessage();
+
+    let query = supabaseClient
+        .from("connection_requests")
+        .select("id, sender_id, receiver_id, status");
+
+    if (mode === "incoming") {
+        query = query
+            .eq("receiver_id", currentUser.id)
+            .eq("status", "pending");
+        sectionTitle.textContent = "Incoming Requests";
+    }
+
+    if (mode === "sent") {
+        query = query
+            .eq("sender_id", currentUser.id);
+        sectionTitle.textContent = "Sent Requests";
+    }
+
+    if (mode === "connections") {
+        query = query
+            .eq("status", "accepted")
+            .or(
+                `sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`
+            );
+        sectionTitle.textContent = "My Connections";
+    }
+
+    const { data, error } = await query;
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+        const emptyText = {
+            incoming: "No incoming requests yet. Keep discovering students!",
+            sent: "You haven't sent any connection requests yet.",
+            connections: "No accepted connections yet. Find your study partners!"
+        };
+
+        requestList.innerHTML = `
+            <div class="empty">
+                <div class="empty-icon">♡</div>
+                ${emptyText[mode]}
+            </div>`;
+        return;
+    }
+
+    const ids = data.map(request =>
+        mode === "incoming"
+            ? request.sender_id
+            : mode === "sent"
+                ? request.receiver_id
+                : request.sender_id === currentUser.id
+                    ? request.receiver_id
+                    : request.sender_id
+    );
+
+    const profiles = await loadProfiles(ids);
+
+    requestList.innerHTML = data.map(request => {
+
+        const otherId = mode === "incoming"
+            ? request.sender_id
+            : mode === "sent"
+                ? request.receiver_id
+                : request.sender_id === currentUser.id
+                    ? request.receiver_id
+                    : request.sender_id;
+
+        return renderCard(
+            request,
+            profiles[otherId],
+            mode
+        );
+
+    }).join("");
+
+}
+
+
+async function changeRequest(id, action) {
+
+    hideMessage();
+
+    const newStatus = action === "accept"
+        ? "accepted"
+        : "rejected";
+
+    const buttons = requestList.querySelectorAll(
+        `[data-id="${CSS.escape(String(id))}"]`
+    );
+
+    buttons.forEach(button => button.disabled = true);
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("connection_requests")
+            .update({ status: newStatus })
+            .eq("id", id)
+            .eq("receiver_id", currentUser.id)
+            .eq("status", "pending")
+            .select("id");
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            throw new Error(
+                "Request could not be updated. It may already have changed."
+            );
+        }
+
+        showMessage(
+            action === "accept"
+                ? "Connection accepted successfully! 💜"
+                : "Connection request rejected."
+        );
+
+        await loadRequests(currentTab);
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+
+        buttons.forEach(button => button.disabled = false);
+
+    }
+
+}
+
+
+async function initializePage() {
+
+    try {
+
+        const { data: { session }, error } =
+            await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (!session) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        currentUser = session.user;
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("full_name")
+                .eq("id", currentUser.id)
+                .single();
+
+        if (profileError) throw profileError;
+
+        document.getElementById("topName").textContent =
+            profile.full_name || "Student";
+
+        await loadRequests("incoming");
+
+    } catch (error) {
+
+        console.error(error);
+        showMessage(error.message, true);
+
+        setLoading("Unable to load connections.");
+
+    }
+
+}
+
+
+// Tab navigation
+document.querySelectorAll(".tab").forEach(tab => {
+
+    tab.addEventListener("click", async () => {
+
+        document.querySelectorAll(".tab").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        tab.classList.add("active");
+
+        currentTab = tab.dataset.tab;
+
+        setLoading("Loading...");
+
+        try {
+            await loadRequests(currentTab);
+        } catch (error) {
+            showMessage(error.message, true);
+            setLoading("Unable to load this section.");
+        }
+
+    });
+
+});
+
+
+// Accept and Reject
+requestList.addEventListener("click", async event => {
+
+    const button = event.target.closest("[data-action]");
+
+    if (!button) return;
+
+    await changeRequest(
+        button.dataset.id,
+        button.dataset.action
+    );
+
+});
+
+
+// Logout
+document.getElementById("logoutBtn").addEventListener(
+    "click",
+    async () => {
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        window.location.href = "auth.html";
+
+    }
+);
+
+
+initializePage();
+
+</script>
+
+</body>
+</html>

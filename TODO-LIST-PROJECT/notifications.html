@@ -1,0 +1,794 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | StudySphere</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f8f7fc;
+            color: #30234a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 30px 20px;
+            border-right: 1px solid #eeeaf5;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 700;
+            color: #7046c8;
+            margin-bottom: 45px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #aaa1b8;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 25px 0 12px 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: #777087;
+            padding: 13px 14px;
+            border-radius: 12px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #f0eaff;
+            color: #7046c8;
+        }
+
+        .nav-count {
+            background: #7046c8;
+            color: white;
+            font-size: 10px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 38px;
+            width: calc(100% - 245px);
+            max-width: 1400px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #8b8498;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .mark-all {
+            border: none;
+            background: #7046c8;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mark-all:hover {
+            background: #5933a8;
+        }
+
+        .mark-all:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #eeeaf5;
+            padding: 22px;
+            border-radius: 17px;
+        }
+
+        .summary-label {
+            color: #91899e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 10px;
+            color: #392858;
+        }
+
+        .notification-panel {
+            background: white;
+            border: 1px solid #eeeaf5;
+            border-radius: 18px;
+            padding: 25px;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading h2 {
+            font-size: 18px;
+        }
+
+        .filter {
+            border: 1px solid #e9e2f3;
+            border-radius: 9px;
+            padding: 9px 12px;
+            background: white;
+            color: #6f6382;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .notification {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 19px 14px;
+            border-bottom: 1px solid #f0edf5;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .notification:last-child {
+            border-bottom: none;
+        }
+
+        .notification.unread {
+            background: #faf7ff;
+        }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            min-width: 45px;
+            border-radius: 14px;
+            background: #f0eaff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: #392858;
+        }
+
+        .notification-message {
+            color: #81788f;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 5px;
+        }
+
+        .notification-time {
+            color: #aaa2b6;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .notification-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 8px;
+        }
+
+        .read-btn {
+            border: none;
+            background: #f0eaff;
+            color: #7046c8;
+            padding: 8px 11px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .read-btn:hover {
+            background: #e4d8ff;
+        }
+
+        .unread-dot {
+            width: 9px;
+            height: 9px;
+            background: #8056cf;
+            border-radius: 50%;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #958da2;
+            font-size: 13px;
+        }
+
+        .status-message {
+            margin-bottom: 18px;
+            color: #7d7190;
+            font-size: 13px;
+        }
+
+        .error {
+            color: #b42318;
+            background: #fff1f0;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 750px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid #eeeaf5;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .nav-title {
+                display: none;
+            }
+
+            .nav-link {
+                display: inline-flex;
+                margin: 3px;
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 22px 16px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .notification-panel {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .notification {
+                gap: 10px;
+                padding: 15px 5px;
+            }
+
+            .notification-icon {
+                width: 38px;
+                height: 38px;
+                min-width: 38px;
+                font-size: 18px;
+            }
+
+            .read-btn {
+                padding: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">StudySphere.</div>
+
+        <div class="nav-title">MAIN MENU</div>
+        <a href="dashboard.html" class="nav-link">🏠 Dashboard</a>
+        <a href="matches.html" class="nav-link">👥 Find Students</a>
+        <a href="connections.html" class="nav-link">💜 Connections</a>
+
+        <div class="nav-title">STUDY TOOLS</div>
+        <a href="study-space.html" class="nav-link">⏱️ Study Space</a>
+        <a href="analytics.html" class="nav-link">📊 Analytics</a>
+        <a href="notifications.html" class="nav-link active">
+            🔔 Notifications
+            <span class="nav-count" id="sidebarCount" style="display:none;">0</span>
+        </a>
+
+        <div class="nav-title">ACCOUNT</div>
+        <a href="profile.html" class="nav-link">👤 My Profile</a>
+        <a href="#" class="nav-link" id="logoutBtn">↪ Logout</a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>Notifications 🔔</h1>
+                <p class="subtitle">Stay updated with your StudySphere community.</p>
+            </div>
+
+            <button class="mark-all" id="markAllBtn">
+                Mark All as Read
+            </button>
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <div class="summary-label">Total Notifications</div>
+                <div class="summary-value" id="totalCount">0</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-label">Unread Notifications</div>
+                <div class="summary-value" id="unreadCount">0</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-label">Connection Activity</div>
+                <div class="summary-value" id="connectionCount">0</div>
+            </div>
+
+        </div>
+
+        <div class="notification-panel">
+
+            <div class="panel-heading">
+                <h2>Recent Activity</h2>
+
+                <select class="filter" id="filterSelect">
+                    <option value="all">All notifications</option>
+                    <option value="unread">Unread only</option>
+                    <option value="read">Read only</option>
+                </select>
+            </div>
+
+            <div id="statusMessage" class="status-message">
+                Loading your notifications...
+            </div>
+
+            <div id="notificationList"></div>
+
+        </div>
+
+    </main>
+</div>
+
+<script>
+    let currentUser = null;
+    let notifications = [];
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function timeAgo(dateString) {
+        const date = new Date(dateString);
+        const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+
+        if (Number.isNaN(seconds)) return "Recently";
+
+        if (seconds < 60) return "Just now";
+        if (seconds < 3600) return Math.floor(seconds / 60) + " minutes ago";
+        if (seconds < 86400) return Math.floor(seconds / 3600) + " hours ago";
+        if (seconds < 604800) return Math.floor(seconds / 86400) + " days ago";
+
+        return date.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function getNotificationDetails(notification) {
+        if (notification.notification_type === "connection_request") {
+            return {
+                icon: "👋",
+                title: "New Connection Request",
+                message: notification.message
+            };
+        }
+
+        if (notification.notification_type === "connection_accepted") {
+            return {
+                icon: "💜",
+                title: "Connection Accepted",
+                message: notification.message
+            };
+        }
+
+        return {
+            icon: "🔔",
+            title: "New Notification",
+            message: notification.message
+        };
+    }
+
+    async function loadNotifications() {
+
+        const { data: authData, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError || !authData.user) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        currentUser = authData.user;
+
+        const { data, error } = await supabaseClient
+            .from("notifications")
+            .select("*")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            console.error(error);
+
+            document.getElementById("statusMessage").innerHTML =
+                "<div class='error'>Unable to load notifications. Please refresh the page.</div>";
+
+            return;
+        }
+
+        notifications = data || [];
+
+        // Get sender names from profiles
+        const actorIds = [
+            ...new Set(
+                notifications
+                    .map(item => item.actor_id)
+                    .filter(Boolean)
+            )
+        ];
+
+        let profileMap = {};
+
+        if (actorIds.length > 0) {
+            const { data: profiles, error: profileError } =
+                await supabaseClient
+                    .from("profiles")
+                    .select("id, full_name")
+                    .in("id", actorIds);
+
+            if (!profileError && profiles) {
+                profiles.forEach(profile => {
+                    profileMap[profile.id] =
+                        profile.full_name || "A student";
+                });
+            }
+        }
+
+        notifications = notifications.map(item => ({
+            ...item,
+            actor_name: profileMap[item.actor_id] || "A student"
+        }));
+
+        updateSummary();
+        renderNotifications();
+    }
+
+    function updateSummary() {
+
+        const total = notifications.length;
+
+        const unread = notifications.filter(
+            item => !item.is_read
+        ).length;
+
+        const connectionActivity = notifications.filter(
+            item =>
+                item.notification_type === "connection_request" ||
+                item.notification_type === "connection_accepted"
+        ).length;
+
+        document.getElementById("totalCount").textContent = total;
+        document.getElementById("unreadCount").textContent = unread;
+        document.getElementById("connectionCount").textContent = connectionActivity;
+
+        const sidebarCount = document.getElementById("sidebarCount");
+
+        sidebarCount.textContent = unread;
+
+        sidebarCount.style.display =
+            unread > 0 ? "flex" : "none";
+
+        document.getElementById("markAllBtn").disabled =
+            unread === 0;
+    }
+
+    function renderNotifications() {
+
+        const list = document.getElementById("notificationList");
+        const filter = document.getElementById("filterSelect").value;
+
+        let filtered = notifications;
+
+        if (filter === "unread") {
+            filtered = notifications.filter(item => !item.is_read);
+        } else if (filter === "read") {
+            filtered = notifications.filter(item => item.is_read);
+        }
+
+        document.getElementById("statusMessage").textContent =
+            notifications.length === 0
+                ? "You're all caught up."
+                : `${filtered.length} notification(s) displayed`;
+
+        if (filtered.length === 0) {
+
+            const message = notifications.length === 0
+                ? "When students connect with you, their activity will appear here."
+                : "There are no notifications in this category.";
+
+            list.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🔔</div>
+                    <h3>Nothing here yet</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        list.innerHTML = filtered.map(item => {
+
+            const details = getNotificationDetails(item);
+
+            return `
+                <div class="notification ${item.is_read ? "" : "unread"}">
+
+                    <div class="notification-icon">
+                        ${details.icon}
+                    </div>
+
+                    <div class="notification-content">
+
+                        <div class="notification-title">
+                            ${escapeHTML(details.title)}
+                        </div>
+
+                        <div class="notification-message">
+                            <strong>${escapeHTML(item.actor_name)}</strong>
+                            ${escapeHTML(details.message)}
+                        </div>
+
+                        <div class="notification-time">
+                            ${escapeHTML(timeAgo(item.created_at))}
+                        </div>
+
+                    </div>
+
+                    <div class="notification-actions">
+
+                        ${item.is_read
+                            ? `<span style="font-size:11px;color:#aaa2b6;">Read</span>`
+                            : `
+                                <button
+                                    class="read-btn"
+                                    data-id="${escapeHTML(item.id)}"
+                                >
+                                    Mark read
+                                </button>
+                                <span class="unread-dot"></span>
+                            `
+                        }
+
+                    </div>
+
+                </div>
+            `;
+        }).join("");
+
+        document.querySelectorAll(".read-btn").forEach(button => {
+            button.addEventListener("click", async () => {
+                await markAsRead(button.dataset.id);
+            });
+        });
+    }
+
+    async function markAsRead(notificationId) {
+
+        const { error } = await supabaseClient
+            .from("notifications")
+            .update({ is_read: true })
+            .eq("id", notificationId)
+            .eq("user_id", currentUser.id);
+
+        if (error) {
+            console.error(error);
+            alert("Could not update notification. Please try again.");
+            return;
+        }
+
+        const item = notifications.find(
+            notification => notification.id === notificationId
+        );
+
+        if (item) {
+            item.is_read = true;
+        }
+
+        updateSummary();
+        renderNotifications();
+    }
+
+    async function markAllAsRead() {
+
+        const unread = notifications.filter(
+            item => !item.is_read
+        );
+
+        if (unread.length === 0) return;
+
+        const { error } = await supabaseClient
+            .from("notifications")
+            .update({ is_read: true })
+            .eq("user_id", currentUser.id)
+            .eq("is_read", false);
+
+        if (error) {
+            console.error(error);
+            alert("Could not update notifications. Please try again.");
+            return;
+        }
+
+        notifications.forEach(item => {
+            item.is_read = true;
+        });
+
+        updateSummary();
+        renderNotifications();
+    }
+
+    document.getElementById("filterSelect").addEventListener(
+        "change",
+        renderNotifications
+    );
+
+    document.getElementById("markAllBtn").addEventListener(
+        "click",
+        markAllAsRead
+    );
+
+    document.getElementById("logoutBtn").addEventListener(
+        "click",
+        async event => {
+            event.preventDefault();
+
+            const { error } = await supabaseClient.auth.signOut();
+
+            if (error) {
+                alert("Unable to log out. Please try again.");
+                return;
+            }
+
+            window.location.href = "auth.html";
+        }
+    );
+
+    loadNotifications();
+</script>
+
+</body>
+</html>

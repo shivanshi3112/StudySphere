@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Join StudySphere</title>
+
+    <link rel="stylesheet" href="auth.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="index.html" class="logo">StudySphere</a>
+    </header>
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <p class="subtitle">YOUR STUDY COMMUNITY</p>
+
+            <h1>Welcome to <span>StudySphere</span></h1>
+
+            <p class="description">
+                Find your people. Share your goals.
+                Make studying better together.
+            </p>
+
+            <div class="auth-tabs">
+                <button id="signupTab" class="tab active">
+                    Sign Up
+                </button>
+
+                <button id="loginTab" class="tab">
+                    Login
+                </button>
+            </div>
+
+            <form id="authForm">
+
+                <h2 id="formTitle">Create Account</h2>
+
+                <div id="nameGroup">
+                    <label for="fullName">Full Name</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        placeholder="Enter your full name"
+                    >
+                </div>
+
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    minlength="6"
+                    required
+                >
+
+                <button type="submit" id="submitBtn">
+                    Create Account
+                </button>
+
+                <p id="authMessage"></p>
+
+            </form>
+
+            <p class="switch-text" id="switchText">
+                Already have an account?
+                <a href="#" id="switchLink">Login</a>
+            </p>
+
+            <a href="index.html" class="back-link">
+                ← Back to Homepage
+            </a>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+
+</body>
+</html>

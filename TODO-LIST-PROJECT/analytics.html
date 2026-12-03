@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Analytics | StudySphere</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f8f7fc;
+            color: #30234a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: #fff;
+            padding: 30px 20px;
+            border-right: 1px solid #eeeaf5;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 700;
+            color: #7046c8;
+            margin-bottom: 45px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #aaa1b8;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 25px 0 12px 12px;
+        }
+
+        .nav-link {
+            display: block;
+            text-decoration: none;
+            color: #777087;
+            padding: 13px 14px;
+            border-radius: 12px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #f0eaff;
+            color: #7046c8;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 35px;
+            width: calc(100% - 245px);
+            max-width: 1600px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #8b8498;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #7046c8;
+            color: white;
+            padding: 11px 19px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .section-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            margin: 30px 0 17px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .stat-card,
+        .panel {
+            background: white;
+            border: 1px solid #eeeaf5;
+            border-radius: 18px;
+            padding: 23px;
+            box-shadow: 0 5px 20px rgba(57, 36, 89, 0.035);
+        }
+
+        .stat-label {
+            color: #928ba0;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 29px;
+            font-weight: 800;
+            margin-top: 13px;
+            color: #392858;
+        }
+
+        .stat-note {
+            color: #aaa2b6;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .chart-panel {
+            margin-top: 20px;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .panel-heading h2 {
+            font-size: 17px;
+        }
+
+        .period-label {
+            color: #8b8498;
+            font-size: 12px;
+            background: #f5f1fc;
+            padding: 7px 12px;
+            border-radius: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .lower-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #eeeaf5;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #9b75ed, #7046c8);
+            border-radius: 20px;
+            transition: width 0.5s;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            color: #8b8498;
+            font-size: 12px;
+        }
+
+        .productive-day {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            color: #7046c8;
+            margin-top: 17px;
+        }
+
+        .daily-list {
+            margin-top: 15px;
+        }
+
+        .day-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid #f0edf5;
+            font-size: 13px;
+        }
+
+        .day-row:last-child {
+            border-bottom: none;
+        }
+
+        .day-name {
+            color: #645b73;
+            font-weight: 600;
+        }
+
+        .day-time {
+            color: #7046c8;
+            font-weight: 700;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 12px;
+            background: #f5f1fc;
+            color: #76668e;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .loading {
+            color: #8b8498;
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        .error {
+            color: #b42318;
+            background: #fff1f0;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1050px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid #eeeaf5;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .nav-title {
+                display: none;
+            }
+
+            .nav-link {
+                display: inline-block;
+                margin: 3px;
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+
+            .layout {
+                display: block;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 22px 16px;
+            }
+
+            .lower-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-value {
+                font-size: 23px;
+            }
+
+            .chart-container {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">StudySphere.</div>
+
+        <div class="nav-title">MAIN MENU</div>
+        <a href="dashboard.html" class="nav-link">🏠 Dashboard</a>
+        <a href="matches.html" class="nav-link">👥 Find Students</a>
+        <a href="connections.html" class="nav-link">💜 Connections</a>
+
+        <div class="nav-title">STUDY TOOLS</div>
+        <a href="study-space.html" class="nav-link">⏱️ Study Space</a>
+        <a href="analytics.html" class="nav-link active">📊 Analytics</a>
+
+        <div class="nav-title">ACCOUNT</div>
+        <a href="profile.html" class="nav-link">👤 My Profile</a>
+        <a href="#" class="nav-link" id="logoutBtn">↪ Logout</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>Your Study Analytics 📊</h1>
+                <p class="subtitle">Understand your habits. Track your progress. Keep growing.</p>
+            </div>
+
+            <a href="dashboard.html" class="back-btn">← Dashboard</a>
+        </div>
+
+        <h2 class="section-heading">Your Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">Today's Study Time</div>
+                <div class="stat-value" id="todayTime">--</div>
+                <div class="stat-note">Your total study time today</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">This Week</div>
+                <div class="stat-value" id="weekTime">--</div>
+                <div class="stat-note">Study time in the last 7 days</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Focus Sessions</div>
+                <div class="stat-value" id="focusSessions">--</div>
+                <div class="stat-note">Completed Pomodoro sessions</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Daily Average</div>
+                <div class="stat-value" id="averageTime">--</div>
+                <div class="stat-note">Average over the last 7 days</div>
+            </div>
+
+        </div>
+
+        <h2 class="section-heading">Weekly Performance</h2>
+
+        <div class="panel chart-panel">
+            <div class="panel-heading">
+                <h2>Daily Study Hours</h2>
+                <span class="period-label">Last 7 Days</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="studyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="lower-grid">
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h2>Daily Goal Progress</h2>
+                    <span class="period-label">2 Hours / Day</span>
+                </div>
+
+                <div class="stat-value" id="goalPercent">0%</div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="goalProgress"></div>
+                </div>
+
+                <div class="progress-info">
+                    <span id="goalCurrent">0 min studied</span>
+                    <span>120 min goal</span>
+                </div>
+
+                <div class="message" id="goalMessage">
+                    Start studying to make progress towards your daily goal!
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h2>Most Productive Day</h2>
+                    <span class="period-label">This Week</span>
+                </div>
+
+                <div class="productive-day" id="productiveDay">--</div>
+
+                <p class="subtitle" id="productiveTime">
+                    Your best study day will appear here.
+                </p>
+
+                <div class="message">
+                    Small consistent study sessions can create big results. Keep going! 💜
+                </div>
+            </div>
+
+        </div>
+
+        <h2 class="section-heading">Daily Breakdown</h2>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Your Last 7 Days</h2>
+            </div>
+
+            <div class="daily-list" id="dailyList">
+                <div class="loading">Loading your study data...</div>
+            </div>
+        </div>
+
+        <div id="errorMessage"></div>
+
+    </main>
+</div>
+
+<script>
+    let studyChart = null;
+
+    // Convert seconds into readable hours and minutes
+    function formatTime(seconds) {
+        seconds = Math.max(0, Math.floor(seconds || 0));
+
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+
+        if (hours > 0) {
+            return `${hours}h ${minutes}m`;
+        }
+
+        return `${minutes} min`;
+    }
+
+    // Create a local calendar date key
+    function dateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function showError(message) {
+        document.getElementById("errorMessage").innerHTML =
+            `<div class="error">${message}</div>`;
+    }
+
+    async function loadAnalytics() {
+
+        const { data: { user }, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError || !user) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        const { data: sessions, error } = await supabaseClient
+            .from("study_sessions")
+            .select("started_at, duration_seconds, session_type")
+            .eq("user_id", user.id)
+            .order("started_at", { ascending: true });
+
+        if (error) {
+            console.error("Analytics error:", error);
+            showError("Unable to load your study analytics. Please refresh the page and try again.");
+            document.getElementById("dailyList").innerHTML =
+                "<p class='subtitle'>Your study data could not be loaded.</p>";
+            return;
+        }
+
+        const allSessions = sessions || [];
+
+        const today = new Date();
+        const todayKey = dateKey(today);
+
+        // Prepare the last 7 calendar days, including today
+        const days = [];
+
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date(today);
+            date.setHours(0, 0, 0, 0);
+            date.setDate(date.getDate() - i);
+
+            days.push({
+                key: dateKey(date),
+                label: date.toLocaleDateString("en-IN", {
+                    weekday: "short"
+                }),
+                fullLabel: date.toLocaleDateString("en-IN", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "short"
+                }),
+                seconds: 0
+            });
+        }
+
+        const dayMap = {};
+        days.forEach(day => {
+            dayMap[day.key] = day;
+        });
+
+        let focusSessionCount = 0;
+
+        allSessions.forEach(session => {
+            const seconds = Number(session.duration_seconds) || 0;
+
+            if (session.session_type === "pomodoro") {
+                focusSessionCount++;
+            }
+
+            if (!session.started_at) return;
+
+            const sessionDate = new Date(session.started_at);
+
+            if (Number.isNaN(sessionDate.getTime())) return;
+
+            const key = dateKey(sessionDate);
+
+            if (dayMap[key]) {
+                dayMap[key].seconds += seconds;
+            }
+        });
+
+        const todaySeconds = dayMap[todayKey]?.seconds || 0;
+
+        const weekSeconds = days.reduce(
+            (total, day) => total + day.seconds, 0
+        );
+
+        const averageSeconds = weekSeconds / 7;
+
+        // Today's study time
+        document.getElementById("todayTime").textContent =
+            formatTime(todaySeconds);
+
+        // Total study time for the last 7 days
+        document.getElementById("weekTime").textContent =
+            formatTime(weekSeconds);
+
+        // Completed Pomodoro sessions
+        document.getElementById("focusSessions").textContent =
+            focusSessionCount;
+
+        // Average daily study time
+        document.getElementById("averageTime").textContent =
+            formatTime(averageSeconds);
+
+        // Daily goal progress
+        const dailyGoal = 2 * 60 * 60;
+        const goalPercentage = Math.min(
+            100,
+            Math.round((todaySeconds / dailyGoal) * 100)
+        );
+
+        document.getElementById("goalPercent").textContent =
+            goalPercentage + "%";
+
+        document.getElementById("goalProgress").style.width =
+            goalPercentage + "%";
+
+        document.getElementById("goalCurrent").textContent =
+            formatTime(todaySeconds) + " studied";
+
+        const goalMessage = document.getElementById("goalMessage");
+
+        if (goalPercentage >= 100) {
+            goalMessage.textContent =
+                "Amazing! 🎉 You completed your 2-hour study goal today.";
+        } else if (goalPercentage >= 50) {
+            goalMessage.textContent =
+                "You're halfway there! Keep up the great work. 💜";
+        } else if (todaySeconds > 0) {
+            goalMessage.textContent =
+                "Good start! Keep going and reach your daily goal.";
+        } else {
+            goalMessage.textContent =
+                "Start studying to make progress towards your daily goal!";
+        }
+
+        // Find the most productive day
+        const productive = [...days].sort(
+            (a, b) => b.seconds - a.seconds
+        )[0];
+
+        if (productive && productive.seconds > 0) {
+            document.getElementById("productiveDay").textContent =
+                productive.fullLabel;
+
+            document.getElementById("productiveTime").textContent =
+                formatTime(productive.seconds) + " of study time";
+        } else {
+            document.getElementById("productiveDay").textContent =
+                "Not yet";
+
+            document.getElementById("productiveTime").textContent =
+                "Your most productive day will appear after you study.";
+        }
+
+        // Daily breakdown
+        const dailyList = document.getElementById("dailyList");
+
+        dailyList.innerHTML = days.map(day => `
+            <div class="day-row">
+                <span class="day-name">${day.fullLabel}</span>
+                <span class="day-time">${formatTime(day.seconds)}</span>
+            </div>
+        `).join("");
+
+        // Weekly chart
+        createChart(days);
+    }
+
+    function createChart(days) {
+
+        const canvas = document.getElementById("studyChart");
+
+        if (studyChart) {
+            studyChart.destroy();
+        }
+
+        studyChart = new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: days.map(day => day.label),
+
+                datasets: [{
+                    label: "Study Hours",
+
+                    data: days.map(day =>
+                        Number((day.seconds / 3600).toFixed(2))
+                    ),
+
+                    backgroundColor: [
+                        "#c8b5f3",
+                        "#b9a0ed",
+                        "#aa8bea",
+                        "#9b75e4",
+                        "#8c65d8",
+                        "#8056cf",
+                        "#7046c8"
+                    ],
+
+                    borderRadius: 9,
+                    borderSkipped: false,
+                    maxBarThickness: 48
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + " hours";
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Hours studied"
+                        },
+
+                        ticks: {
+                            precision: 1
+                        },
+
+                        grid: {
+                            color: "#f0edf5"
+                        }
+                    },
+
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", async function(event) {
+        event.preventDefault();
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+            alert("Unable to log out. Please try again.");
+            return;
+        }
+
+        window.location.href = "auth.html";
+    });
+
+    // Start analytics
+    loadAnalytics();
+</script>
+
+</body>
+</html>
